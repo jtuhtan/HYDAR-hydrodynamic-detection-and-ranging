@@ -80,7 +80,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | HYDAR-018 | Low | Accepted risk | CC BY 4.0 for software |
 | HYDAR-020 | Medium | Open (JOURNAL) | Kelvin chirp fit puts the ferry abeam about 31 s late; unchanged |
 | HYDAR-021 | Medium | Resolved: `convection` parameter and README text | Case study 5 turbulence convects at U and is coherent along the body; it biases U_c, D and distance upward with Tu |
-| HYDAR-022 | Low | Open (new) | `karman.py` module docstring describes the rejected subharmonic test, not what `locate_rock` does |
+| HYDAR-022 | Low | Resolved: step 1 of the module docstring rewritten | `karman.py` module docstring describes the rejected subharmonic test, not what `locate_rock` does |
 | HYDAR-023 | Low | Open (new) | Main reports version 1.3.0 but differs from tag v1.3.0 in published numbers |
 | HYDAR-024 | Low | Open (new) | GitHub description names only drops and boats; PR #6 open though carried over |
 | HYDAR-025 | Low | Open (new) | `numba>=0.56` lower bound is untested |
@@ -185,3 +185,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | Finding | Fix |
 |---|---|
 | HYDAR-021 | `RiverTurbulence(convection=...)` (default 1, results unchanged); README D bullet and limitations; 12-seed sensitivity in the JOURNAL |
+| HYDAR-022 | Step 1 of the `hydar/karman.py` module docstring describes the two-reading fit that `locate_rock` does |
