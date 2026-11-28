@@ -18,6 +18,7 @@ Faster solvers and calculations (`repository_review/2026-11-16-performance-revie
 
 - Optional extra `hydar[fast]` (Numba); `HYDAR_NO_NUMBA=1` switches it off. `hydar/_kernels.py` holds the kernels and their NumPy fallbacks; `tests/test_kernels.py` checks that both are bitwise equal to the original expressions.
 - `examples/10_speed.py` times the hot paths.
+- `locate_rock`: `RockFix.at_edge` flags a fit on the edge of its search, `band=` sets the frequency band (with a warning when the line sits at its upper edge); `Survey.center` holds the true centre of the sensor line, and `lateral_survey` takes `n_head`, `n_middle` and refuses an `fs_model` too low for the street (HYDAR-026). Results unchanged.
 - `RiverTurbulence(convection=...)`: the speed of the turbulence over the stream speed (default 1, as before). The README now says that the rise of the D error with turbulence in case study 5 comes mostly from the turbulence travelling at U (review 2026-11-28, HYDAR-021).
 - CI runs on Windows too, and with and without Numba.
 
