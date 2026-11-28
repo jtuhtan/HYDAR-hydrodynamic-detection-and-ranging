@@ -29,6 +29,8 @@ The second point is housekeeping that has grown: the git history is now 92 MiB (
 | Medium | 5 | HYDAR-006, 017, 020, 021, 027 |
 | Low | 6 | HYDAR-016, 022, 023, 024, 025, 026 |
 
+After the fixes made the same day (section 15, PRs #15 to #24): Medium, partially resolved: HYDAR-017 (growth stopped, history kept by Jeff's choice) and HYDAR-027 (flagged, no near-wake model). Low, open: HYDAR-024 (GitHub description and PR #6, Jeff's to do). All others resolved.
+
 Accepted risk: HYDAR-010 (by Jeff's rule on minor releases), HYDAR-018 (licence).
 
 ## 3. Scope and method
@@ -173,6 +175,7 @@ HYDAR-006 (ferry depth) and HYDAR-020 (chirp fit late and short) are as describe
 | 2026-11-14 | `7050e25` | Claude (remediation) | 0 | 0 | 2 | 3 | Open after remediation; not an independent re-review |
 | 2026-11-16 | `be4e828` | Claude (performance review) | | | | | Speed only; no HYDAR IDs |
 | 2026-11-28 | `f4df23d` | Claude (repository-review skill) | 0 | 0 | 5 | 6 | Re-review; seven new findings (021 to 027); 017 raised to Medium; 010 accepted risk |
+| 2026-11-28 | after PR #24 | Claude (remediation) | 0 | 0 | 2 | 1 | Open or partial: 017, 027 (Medium), 024 (Low, Jeff). Resolved: 006, 016, 020, 021, 022, 023, 025, 026. Not an independent re-review |
 
 ## 14. Status conventions
 

@@ -19,6 +19,7 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
   Untried ideas: multi-taper cross-spectra, fusing interferometry bearings with cusp-line picks, longer
   records. Start at `hydar/interferometry.py` (`ci_scan`, `fit_track`) and `examples/07_benchmark_interferometry.py`.
 - **Kelvin vs interferometry on the ferry is model-matched.** Since HYDAR-020 and 006 (2026-11-28) the Kelvin method beats interferometry on the ferry in wind (interferometry wins in calm water), but the wake is synthesized with the Kelvin model it assumes. Untested: a non-Kelvin hull spectrum, refraction over a sloping bed (needs a bathymetry), a ship in finite depth.
+- **Repository review 2026-11-28: remaining items** (`repository_review/2026-11-28-comprehensive-repository-review.md`, sections 2 and 15). Fixed one PR per finding (#15 to #24). Left: HYDAR-024 (GitHub description, close PR #6: Jeff), 017 (history kept, growth stopped), 027 (near-wake model; fixes closer than 3 D are flagged).
 - **Repository review 2026-11-14: remaining items** (`repository_review/2026-11-14-comprehensive-repository-review.md`).
   Open: 010 (Zenodo DOI, above); 006 resolved 2026-11-28 (shoaled ferry wake), 020 resolved 2026-11-28 (robust chirp fit); partially resolved:
   017 (git history 92 MB, 70 MB of it GIFs; Jeff chose on 2026-11-28 to keep the history and stop the growth: GIFs only with `HYDAR_GIF=1`, a CI warning, a CLAUDE.md rule). Review and remediation were merged with PR #4 (cf4f657, merge commit, so the
