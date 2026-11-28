@@ -494,7 +494,7 @@ tests/          pytest suite (slow end-to-end tests are marked `slow`)
 docs/img/       figures used in this README
 docs/data/      benchmark results (case studies 4 and 5) and the case study 5 results tables
 repository_review/  dated repository reviews (whole repository, and performance) with finding IDs and their status
-.github/workflows/  tests on every pull request: oldest supported versions (NumPy only), newest with Numba on Linux and Windows
+.github/workflows/  tests on every pull request: oldest supported versions with and without Numba, newest with Numba on Linux and Windows
 ```
 
 ## Author and contact
