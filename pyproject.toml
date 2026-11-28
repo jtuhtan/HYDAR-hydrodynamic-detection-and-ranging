@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hydar"
-version = "1.3.0"
+version = "1.4.0.dev0"
 description = "HYDAR: Hydrodynamic Detection and Ranging. Locate objects in water (drops, boats, ships) from the surface waves they make, and rocks in rivers from their vortex streets, using pressure-sensor arrays."
 readme = "README.md"
 authors = [{ name = "Jeff Tuhtan" }]
