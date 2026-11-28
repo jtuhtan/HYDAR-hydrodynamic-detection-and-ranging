@@ -63,7 +63,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | Numba against NumPy in single precision (400 boat steps, 60 x 30 m grid) | bitwise identical; single against double 2.5e-6 relative. The suspicion that `complex(...)` casts in `_oscillate_numba` would make the two paths differ was not confirmed |
 | Bank images of the vortex street | normal velocity at the banks falls from 0.019 m/s (no images) to 0.0017 (2, the default), 0.0006 (4) and 0.0002 m/s (8): the images are placed and signed correctly |
 | Convection speed against turbulence (6 seeds, 6 m, true wake model) | U_c error +0.6 ± 0.6 %, +1.2 ± 0.7 %, +3.5 ± 0.7 % for Tu 0, 10, 15 %; D +0.6, +1.4, +4.1 %; distance −0.12, +0.11, +0.64 m (HYDAR-021) |
-| Status of earlier findings | `kelvin.py:102` still hard-codes `1000.0` (HYDAR-016); `fit_chirp` unchanged since the review (HYDAR-020); see section 7 |
+| Status of earlier findings | `kelvin.py:102` still hard-codes `1000.0` (HYDAR-016; corrected later: a reference distance, not a density); `fit_chirp` unchanged since the review (HYDAR-020); see section 7 |
 | Repository weight | blobs over 3 MB: `hydar_fish.gif` 24.6 and 14.5 MB, `hydar_boat.gif` 12.6 and 7.8 MB, `hydar_hero.gif` 5.5 and 5.5 MB |
 | GitHub metadata | repository description (search API) still ends "drop tests and Kelvin wake boat tracking"; PR #6 still open; releases v1.0.0 and v1.3.0 |
 | House style | this review contains no em-dash |
@@ -75,7 +75,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | HYDAR-001 to 005, 007 to 009, 011 to 015, 019 | | Resolved (2026-11-14) | See the first review |
 | HYDAR-006 | Medium | Open (JOURNAL) | Ferry: deep-water wake synthesis at a 3 m deep site; unchanged |
 | HYDAR-010 | Low | Accepted risk | CITATION v1.3.0 with the v1.0.0 DOI is now Jeff's rule (minor releases get no Zenodo version, 2026-11-15) |
-| HYDAR-016 | Low | Partially resolved | `KelvinShip.wake` still hard-codes rho = 1000 (`hydar/kelvin.py:102`) |
+| HYDAR-016 | Low | Resolved: `karman.py` takes G from `solver.py`. [Correction: the `1000.0` at `kelvin.py:102` is the 1 km reference distance of the amplitude, not a density; the density point of the first review was already fixed] |
 | HYDAR-017 | Medium (was Low) | Open, worse | History 92 MiB, 70 MB of it GIFs; the README loads a 24.6 MB GIF |
 | HYDAR-018 | Low | Accepted risk | CC BY 4.0 for software |
 | HYDAR-020 | Medium | Open (JOURNAL) | Kelvin chirp fit puts the ferry abeam about 31 s late; unchanged |
@@ -131,7 +131,7 @@ Vortices appear at the formation point 1.5 D (1.44 m) behind the rock; nothing i
 
 ### Unchanged open findings
 
-HYDAR-006 (ferry depth) and HYDAR-020 (chirp fit late and short) are as described in the first review and the JOURNAL; `hydar/kelvin.py` changed only in `KelvinShip.wake` (real cosines). HYDAR-016: the hard-coded density remains at `kelvin.py:102`.
+HYDAR-006 (ferry depth) and HYDAR-020 (chirp fit late and short) are as described in the first review and the JOURNAL; `hydar/kelvin.py` changed only in `KelvinShip.wake` (real cosines). HYDAR-016: the hard-coded density remains at `kelvin.py:102`. [Correction, same day: that `1000.0` is the 1 km reference distance of `amplitude`; the remaining duplicate was `G = 9.81` in `karman.py`.]
 
 ## 9. Positive observations
 
@@ -188,3 +188,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | HYDAR-022 | Step 1 of the `hydar/karman.py` module docstring describes the two-reading fit that `locate_rock` does |
 | HYDAR-026 | `RockFix.at_edge`, `locate_rock(band=...)`, `Survey.center`, `lateral_survey(n_head, n_middle)` and its `fs_model` check; benchmark 09 byte-identical. A wider lateral search was rejected (it degraded the weak-street rows) |
 | HYDAR-027 | `RockFix.near_wake` (distance under 3 D) and no candidate distances upstream of the formation point; benchmark 09 byte-identical. A near-wake model remains open |
+| HYDAR-016 | `hydar/karman.py` imports `G` from `hydar/solver.py` instead of defining its own; the review's reading of `kelvin.py:102` as a density is corrected |

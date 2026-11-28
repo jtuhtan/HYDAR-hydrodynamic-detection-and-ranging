@@ -94,8 +94,8 @@ from scipy.special import exp1
 
 from ._kernels import street_pressure
 from .sensors import SensorArray
+from .solver import G
 
-G = 9.81
 RHO = 1000.0
 _trapz = getattr(np, "trapezoid", None) or np.trapz   # numpy < 2 has only trapz
 
