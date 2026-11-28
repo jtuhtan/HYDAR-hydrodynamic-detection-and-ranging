@@ -415,9 +415,19 @@ class RiverTurbulence:
     f^(-7/3) in the inertial range, with the integral length scale `scale`
     (about the depth) setting the corner, as in a von Karman form. The field
     is one random series g(tau) (Gaussian, built by inverse FFT), seen at x and t
-    as g(t - x / U).
+    as g(t - x / (convection U)).
+
+    The field is fully coherent along the fish's body and travels at
+    convection * U. The fish measures the street's convection speed from the
+    phase along its body, so turbulence at the shedding frequency pulls that
+    estimate towards the turbulence's own speed: with convection = 1 (the
+    default, used by the benchmark) the street's U_c and hence D come out a
+    little high, by about 1 % at 10 % turbulence and 3 to 4 % at 15 % six metres
+    behind the rock. Measured turbulent wall pressure travels at about 0.6 to
+    0.8 U; with convection = 0.8 that bias nearly vanishes (see the README).
 
     intensity : sigma_u / U
+    convection: speed of the turbulence over the stream speed U
     scale     : integral length scale [m]
     duration  : length of the series [s]; t - x / U must stay inside [-60 s, duration - 60 s]
     fs        : sampling rate of the series [Hz]
@@ -427,6 +437,7 @@ class RiverTurbulence:
     intensity: float = 0.1
     scale: float = 0.25
     seed: int = 0
+    convection: float = 1.0
     rho: float = RHO
     duration: float = 3600.0
     fs: float = 25.0
@@ -435,7 +446,9 @@ class RiverTurbulence:
         rng = np.random.default_rng(self.seed)
         n = int(round(self.duration * self.fs))
         f = np.fft.rfftfreq(n, 1 / self.fs)
-        L, U = self.scale, self.U
+        if not self.convection > 0:
+            raise ValueError("convection must be positive")
+        L, U = self.scale, self.convection * self.U      # the eddies pass a sensor at this speed
         S = 1.0 / (1 + 70.8 * (f * L / U) ** 2) ** (7 / 6)
         S[0] = 0.0
         spec = np.sqrt(S) * (rng.standard_normal(f.size) + 1j * rng.standard_normal(f.size))
@@ -451,7 +464,7 @@ class RiverTurbulence:
         """(n_points, n_times) pressure [Pa] at streamwise positions x and times t."""
         x = np.atleast_1d(np.asarray(x, dtype=float))
         t = np.atleast_1d(np.asarray(t, dtype=float))
-        tau = t[None, :] - x[:, None] / self.U
+        tau = t[None, :] - x[:, None] / (self.convection * self.U)
         i = (tau - self._tau0) * self.fs
         if i.min() < 0 or i.max() > self._g.size - 2:
             raise ValueError("times outside the turbulence series; raise duration")

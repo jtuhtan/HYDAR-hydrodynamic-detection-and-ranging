@@ -117,3 +117,12 @@ def test_no_street_no_detection():
     sv = Survey(5.9, ys, t, rng.normal(0, 2.0, (len(ys), 10, 6000)),
                 fish_sensor_positions() - fish_sensor_positions().mean(), 100.0, 0.25)
     assert not locate_rock(sv).detected
+
+
+def test_turbulence_convection_speed():
+    tu = RiverTurbulence(0.5, intensity=0.1, seed=3, convection=0.8)
+    p = tu.pressure([0.0, 0.4], np.arange(0, 100, 0.01))
+    # carried at 0.8 U = 0.4 m/s: the point 0.4 m downstream sees the signal 1 s later
+    assert p[1, 100:] == pytest.approx(p[0, :-100], abs=1e-9)
+    with pytest.raises(ValueError):
+        RiverTurbulence(0.5, convection=0.0)

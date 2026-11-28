@@ -18,6 +18,7 @@ Faster solvers and calculations (`repository_review/2026-11-16-performance-revie
 
 - Optional extra `hydar[fast]` (Numba); `HYDAR_NO_NUMBA=1` switches it off. `hydar/_kernels.py` holds the kernels and their NumPy fallbacks; `tests/test_kernels.py` checks that both are bitwise equal to the original expressions.
 - `examples/10_speed.py` times the hot paths.
+- `RiverTurbulence(convection=...)`: the speed of the turbulence over the stream speed (default 1, as before). The README now says that the rise of the D error with turbulence in case study 5 comes mostly from the turbulence travelling at U (review 2026-11-28, HYDAR-021).
 - CI runs on Windows too, and with and without Numba.
 
 ## v1.3.0 (2026-11-15)
