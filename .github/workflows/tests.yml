@@ -20,6 +20,11 @@ jobs:
             os: ubuntu-latest
             python: "3.9"
             deps: "numpy==1.22.* scipy==1.8.* matplotlib==3.5.*"
+          # the oldest versions with the oldest Numba that pyproject.toml allows
+          - name: oldest supported, with Numba
+            os: ubuntu-latest
+            python: "3.9"
+            deps: "numpy==1.22.* scipy==1.8.* matplotlib==3.5.* numba==0.56.*"
           # with the optional accelerator (pip install hydar[fast])
           - name: latest with Numba
             os: ubuntu-latest
