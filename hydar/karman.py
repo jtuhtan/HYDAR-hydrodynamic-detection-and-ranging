@@ -62,8 +62,10 @@ The fish's method (locate_rock)
 -------------------------------
 1. Detection and frequency. The spectrum of the whole survey shows a line at
    the shedding frequency f and its harmonic 2 f. Near the street's
-   centreline the two rows cancel at f and only 2 f is left, so a peak is
-   taken as the harmonic when there is a line at half its frequency.
+   centreline the two rows cancel at f and only 2 f is left, so the strongest
+   line may be either. Both readings (the line is f, or it is 2 f) go through
+   steps 2 to 5; a reading counts only if its line at f stands out of the
+   noise, and of those the one whose lateral profiles fit better is kept.
 2. Convection speed. At each station the phase of f and 2 f along the 10
    sensors falls linearly with position; the slope gives U_c and its sign
    says the street comes from upstream.
