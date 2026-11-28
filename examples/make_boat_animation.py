@@ -8,6 +8,8 @@ it, and the fitted HYDAR track lights up across the domain. Waves, arrival
 times and the track all come from a real hydar simulation.
 
 Run:   python examples/make_boat_animation.py [out_dir]
+       HYDAR_GIF=1 python examples/make_boat_animation.py   (also the README GIF;
+       every GIF version stays in git history, so only at a release)
 Needs: ffmpeg on the PATH. Takes about 15 minutes.
 """
 
@@ -31,6 +33,7 @@ FPS = 15
 SPEED = 2.5          # simulated seconds per video second
 T0 = 6.0             # simulated time at the first frame
 OUT = sys.argv[1] if len(sys.argv) > 1 else "docs/img"
+WRITE_GIF = os.environ.get("HYDAR_GIF", "") not in ("", "0")   # HYDAR_GIF=1: also the README GIF
 W_PX, H_PX, DPI = 960, 540, 120
 
 # ---------------------------------------------------------------- simulation
@@ -292,15 +295,16 @@ def main():
     gif = os.path.join(OUT, "hydar_boat.gif")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", mp4], check=True)
-    pal = os.path.join(tmp, "pal.png")
-    scale = "scale=720:-1:flags=lanczos"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat,
-                    "-vf", f"{scale},palettegen=max_colors=160:stats_mode=diff", pal], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat, "-i", pal,
-                    "-lavfi", f"{scale}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
-                    "-loop", "0", gif], check=True)
+    if WRITE_GIF:   # GIFs are large and every version stays in git history: only on request
+        pal = os.path.join(tmp, "pal.png")
+        scale = "scale=720:-1:flags=lanczos"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat,
+                        "-vf", f"{scale},palettegen=max_colors=160:stats_mode=diff", pal], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat, "-i", pal,
+                        "-lavfi", f"{scale}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+                        "-loop", "0", gif], check=True)
     shutil.rmtree(tmp)
-    for f in (gif, mp4):
+    for f in ((gif, mp4) if WRITE_GIF else (mp4,)):
         print(f"wrote {f} ({os.path.getsize(f) / 1e6:.1f} MB)")
 
 

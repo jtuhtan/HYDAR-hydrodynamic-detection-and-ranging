@@ -20,6 +20,7 @@ listed under "Unreleased" in CHANGELOG. The number of the next release is Jeff's
 - Report benchmark results honestly, including where a new method loses.
 - Figures: `docs/make_figures.py` with `docs/paperfig.py` (170 mm text width); run `python docs/make_figures.py N`.
 - Tests: `python -m pytest -m "not slow"` before every commit; slow tests run full simulations.
+- Animations: commit the MP4 only; regenerate a README GIF (`HYDAR_GIF=1`) at most once per release, since every GIF version stays in git history (Jeff, 2026-11-28: stop growth, keep history).
 
 ## Commits
 

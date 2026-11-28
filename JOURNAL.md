@@ -28,13 +28,17 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
   `fit_chirp`).
 - **Repository review 2026-11-14: remaining items** (`repository_review/2026-11-14-comprehensive-repository-review.md`).
   Open: HYDAR-006 (ferry depth, above), 010 (Zenodo DOI, above), 020 (chirp fit, above); partially resolved:
-  017 (32 MB of figures in git history; LFS or release assets
-  is Jeff's decision; case study 5 added two versions of `hydar_fish.gif`, 15 and 25 MB, on 2026-11-15). Review and remediation were merged with PR #4 (cf4f657, merge commit, so the
+  017 (git history 92 MB, 70 MB of it GIFs; Jeff chose on 2026-11-28 to keep the history and stop the growth: GIFs only with `HYDAR_GIF=1`, a CI warning, a CLAUDE.md rule). Review and remediation were merged with PR #4 (cf4f657, merge commit, so the
   commit hashes cited in the review stay valid).
 - **Case study 5: distance depends on the wake-ageing model.** The fish's range comes from core growth and bed-friction decay, so a wrong eddy viscosity or roughness biases it by 1.3 to 2.8 m at 6 m; D is 23 to 29 % too large at 3 m (near wake). Untried: a fish that swims upstream along the found line, two surveys at different distances (ratio method), a body-bound flow model for the fish (it is a passive probe now), a near-wake model from the rock to the formation point at 1.5 D (the 3 m rows and the animation's straight dye both show it is missing). Start at `hydar/karman.py` (`locate_rock`, `_fit`) and `examples/09_benchmark_fish_rock.py`.
 - **New references unverified by Jeff (case study 5):** Chen & Jirka (1995, doi 10.1016/0169-5983(95)00053-G), Chow (1959), Liao et al. (2003, doi 10.1126/science.1088295), von Kármán (1911), Williamson (1996, doi 10.1146/annurev.fl.28.010196.002401).
 - **New references unverified by Jeff:** Fischler & Bolles (1981, doi 10.1145/358669.358692), Lighthill
   (1978), Van Trees (2002, doi 10.1002/0471221104) in README References. Jeff said "fine for now".
+
+## 2026-11-28 — The GIFs stay in the history, and no new versions are added by accident (HYDAR-017)
+
+**Decided** (Jeff, on the decision card: "Stop growth, keep history"): the three animation scripts write the MP4 only, and the README GIF only with `HYDAR_GIF=1`; a CI job warns on a pull request that adds or changes a GIF or a file over 5 MB; CLAUDE.md gains the rule "MP4 only, a README GIF at most once per release". The pack stays at 92 MB.
+**Rejected**: rewriting history with `git filter-repo` (clones would shrink to about 30 MB, but every later commit hash changes, including those cited in the journal and both reviews); Git LFS (needs LFS on every clone and counts against GitHub's LFS quota); swapping the README GIFs for smaller ones now (a new blob each, so the history would grow again).
 
 ## 2026-11-28 — Fixes in the near wake are marked, and the rock is never put upstream of the formation point (HYDAR-027)
 

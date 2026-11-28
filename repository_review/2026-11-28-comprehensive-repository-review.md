@@ -76,7 +76,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | HYDAR-006 | Medium | Open (JOURNAL) | Ferry: deep-water wake synthesis at a 3 m deep site; unchanged |
 | HYDAR-010 | Low | Accepted risk | CITATION v1.3.0 with the v1.0.0 DOI is now Jeff's rule (minor releases get no Zenodo version, 2026-11-15) |
 | HYDAR-016 | Low | Resolved: `karman.py` takes G from `solver.py`. [Correction: the `1000.0` at `kelvin.py:102` is the 1 km reference distance of the amplitude, not a density; the density point of the first review was already fixed] |
-| HYDAR-017 | Medium (was Low) | Open, worse | History 92 MiB, 70 MB of it GIFs; the README loads a 24.6 MB GIF |
+| HYDAR-017 | Medium (was Low) | Partially resolved: growth stopped (Jeff chose to keep the history) | History 92 MiB, 70 MB of it GIFs; the README loads a 24.6 MB GIF |
 | HYDAR-018 | Low | Accepted risk | CC BY 4.0 for software |
 | HYDAR-020 | Medium | Open (JOURNAL) | Kelvin chirp fit puts the ferry abeam about 31 s late; unchanged |
 | HYDAR-021 | Medium | Resolved: `convection` parameter and README text | Case study 5 turbulence convects at U and is coherent along the body; it biases U_c, D and distance upward with Tu |
@@ -191,3 +191,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | HYDAR-016 | `hydar/karman.py` imports `G` from `hydar/solver.py` instead of defining its own; the review's reading of `kelvin.py:102` as a density is corrected |
 | HYDAR-025 | CI job "oldest supported, with Numba" (Python 3.9, NumPy 1.22, SciPy 1.8, Numba 0.56); 56 fast tests pass there locally |
 | HYDAR-023 | `pyproject.toml` and `hydar.__version__` say `1.4.0.dev0`; CITATION.cff keeps v1.3.0, the last release; README "How to cite" and the CLAUDE.md focus line explain it |
+| HYDAR-017 | Jeff chose "stop growth, keep history". The animation scripts write the GIF only with `HYDAR_GIF=1`; CI warns on a pull request that adds or changes a GIF or a file over 5 MB; CLAUDE.md rule: MP4 only, a README GIF at most once per release. The 70 MB already in history stay |

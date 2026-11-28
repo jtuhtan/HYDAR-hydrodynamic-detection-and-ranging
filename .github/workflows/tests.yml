@@ -57,3 +57,26 @@ jobs:
       - name: All tests
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: $PY -m pytest
+
+  # Every version of a GIF stays in the history of the repository (92 MB in 2026-11, 70 MB of it
+  # GIFs); flag a pull request that adds or changes one (review 2026-11-28, HYDAR-017)
+  weight:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Large or animated files in this pull request
+        run: |
+          base=origin/${{ github.base_ref }}
+          git diff --name-only --diff-filter=AM "$base"...HEAD | while read -r f; do
+            [ -f "$f" ] || continue
+            size=$(stat -c %s "$f")
+            case "$f" in
+              *.gif) echo "::warning file=$f::GIF added or changed ($((size / 1000000)) MB); each version stays in git history for good" ;;
+            esac
+            if [ "$size" -gt 5000000 ]; then
+              echo "::warning file=$f::file of $((size / 1000000)) MB added or changed"
+            fi
+          done
