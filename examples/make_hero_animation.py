@@ -6,6 +6,8 @@ purple as the blue wave front washes over it, and red lasers trace the HYDAR
 time-of-flight fix back to the drop point.
 
 Run:   python examples/make_hero_animation.py [out_dir]
+       HYDAR_GIF=1 python examples/make_hero_animation.py   (also the README GIF;
+       every GIF version stays in git history, so only at a release)
 Needs: ffmpeg on the PATH for the GIF/MP4 encoding. Takes a few minutes.
 """
 
@@ -26,6 +28,7 @@ from hydar import DropObject, Grid, SensorArray, Solver, locate
 
 FPS = 15
 OUT = sys.argv[1] if len(sys.argv) > 1 else "docs/img"
+WRITE_GIF = os.environ.get("HYDAR_GIF", "") not in ("", "0")   # HYDAR_GIF=1: also the README GIF
 W_PX, H_PX, DPI = 960, 540, 120
 
 # ---------------------------------------------------------------- simulation
@@ -287,16 +290,17 @@ def main():
     gif = os.path.join(OUT, "hydar_hero.gif")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", mp4], check=True)
-    pal = os.path.join(tmp, "pal.png")
-    scale = "scale=720:-1:flags=lanczos"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat,
-                    "-vf", f"{scale},palettegen=max_colors=160:stats_mode=diff", pal], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat, "-i", pal,
-                    "-lavfi", f"{scale}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
-                    "-loop", "0", gif], check=True)
+    if WRITE_GIF:   # GIFs are large and every version stays in git history: only on request
+        pal = os.path.join(tmp, "pal.png")
+        scale = "scale=720:-1:flags=lanczos"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat,
+                        "-vf", f"{scale},palettegen=max_colors=160:stats_mode=diff", pal], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", pat, "-i", pal,
+                        "-lavfi", f"{scale}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+                        "-loop", "0", gif], check=True)
     shutil.copy(os.path.join(tmp, f"f{N_FRAMES - 1:04d}.png"), os.path.join(OUT, "hydar_hero_last.png"))
     shutil.rmtree(tmp)
-    for f in (gif, mp4):
+    for f in ((gif, mp4) if WRITE_GIF else (mp4,)):
         print(f"wrote {f} ({os.path.getsize(f) / 1e6:.1f} MB)")
 
 
