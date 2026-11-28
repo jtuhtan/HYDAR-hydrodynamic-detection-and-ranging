@@ -144,3 +144,12 @@ def test_fit_on_the_edge_of_its_search_is_flagged():
     assert not locate_rock(sv).at_edge
     # true distance 6 m, search starts at 8 m: the fit sits on the edge
     assert locate_rock(sv, dx_range=(8.0, 20.0), n_dx=32).at_edge
+
+
+def test_near_wake_is_flagged():
+    ys = np.round(np.arange(-1.8, 1.81, 0.2), 2)
+    st = _street(0.4, phase=3.0)
+    near = locate_rock(lateral_survey(st, 2.5 - 0.25 / 3, ys, noise_pa=0.0))
+    far = locate_rock(lateral_survey(st, 6.0 - 0.25 / 3, ys, noise_pa=0.0))
+    assert near.near_wake and not far.near_wake
+    assert near.distance >= st.formation * near.diameter

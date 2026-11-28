@@ -565,6 +565,7 @@ class RockFix:
     model: "KarmanStreet" = field(repr=False)   # the fish's wake model, rock at (0, 0)
     detected: bool = True
     at_edge: bool = False    # the best fit lies on the edge of the search grid: the rock may lie beyond
+    near_wake: bool = False  # closer than NEAR_WAKE diameters: no near-wake model, D and distance biased
 
     @property
     def wavelength(self) -> float:
@@ -634,6 +635,9 @@ def _parabolic(v, k, grid):
     return grid[k]
 
 
+NEAR_WAKE = 3.0   # diameters behind the rock within which the street is still forming
+
+
 def locate_rock(survey: Survey, strouhal: float = 0.2, convection: float = 0.88,
                 spacing_ratio: float = 0.281, formation: float = 1.5, core: float = 0.1,
                 eddy_viscosity: float = 0.01, protrusion: float = 0.5,
@@ -648,13 +652,16 @@ def locate_rock(survey: Survey, strouhal: float = 0.2, convection: float = 0.88,
     manning_n                   : roughness the fish assumes; gives the bed friction
                                   c_f = g n^2 / h^(1/3) that damps the street
     friction                    : c_f given directly instead (0: no damping)
-    dx_range                    : distances searched, from the rock to the sensor line
+    dx_range                    : distances searched, from the rock to the sensor line; the
+                                  search starts no closer than the formation point
     band                        : frequencies [Hz] searched for the street's line; a line at
                                   its upper edge gives a warning (widen the band)
 
     The rock's lateral position is searched between the outer stations and its distance
     over dx_range. If the best fit lies on the edge of that search, RockFix.at_edge is
-    True and the fix should not be trusted. The survey must span the rock's line: a rock
+    True and the fix should not be trusted. Within NEAR_WAKE = 3 diameters of the rock
+    the street is still forming, which the model leaves out: there D comes out 20 to
+    30 % too large and RockFix.near_wake is True. The survey must span the rock's line: a rock
     beyond the outer stations is usually fitted to a wrong position inside them, which
     at_edge does not catch.
 
@@ -714,12 +721,18 @@ def _fit(survey, p, t, f, strouhal, convection, spacing_ratio, formation, core,
         r1 = (A1 - np.sqrt(np.interp(rel, y_fine, m1) ** 2 + s1 ** 2)) / s1
         r2 = (A2 - np.sqrt(np.interp(rel, y_fine, m2) ** 2 + s2 ** 2)) / s2
         cost[i] = (r1 ** 2).sum(1) + (r2 ** 2).sum(1)
-    i, j = np.unravel_index(np.argmin(cost), cost.shape)
-    at_edge = j in (0, yc_grid.size - 1) or i in (0, dx_grid.size - 1)
-    dx = _parabolic(cost[:, j], i, dx_grid)
+    # the fish's street starts at the formation point: closer than that its model has
+    # no vortices to fit, so those distances are not candidates (misfit keeps them)
+    ok = dx_grid >= formation * D
+    if not ok.any():
+        ok[-1] = True
+    search = np.where(ok[:, None], cost, np.inf)
+    i, j = np.unravel_index(np.argmin(search), cost.shape)
+    at_edge = j in (0, yc_grid.size - 1) or i in (np.argmax(ok), dx_grid.size - 1)
+    dx = _parabolic(search[:, j], i, dx_grid)
     yc = _parabolic(cost[i, :], j, yc_grid)
     return RockFix(x=survey.x_center - dx, y=yc, distance=dx, diameter=D, f=f, Uc=Uc, U=U,
                    upstream=bool(slowness > 0), cost=float(cost[i, j]),
                    snr=float(A1.max() / s1), A1=A1, A2=A2,
                    noise1=s1, noise2=s2, misfit=cost, dx_grid=dx_grid, yc_grid=yc_grid,
-                   model=model, at_edge=bool(at_edge))
+                   model=model, at_edge=bool(at_edge), near_wake=bool(dx < NEAR_WAKE * D))

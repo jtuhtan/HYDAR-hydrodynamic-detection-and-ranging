@@ -36,6 +36,12 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
 - **New references unverified by Jeff:** Fischler & Bolles (1981, doi 10.1145/358669.358692), Lighthill
   (1978), Van Trees (2002, doi 10.1002/0471221104) in README References. Jeff said "fine for now".
 
+## 2026-11-28 — Fixes in the near wake are marked, and the rock is never put upstream of the formation point (HYDAR-027)
+
+**Decided**: `locate_rock` drops candidate distances closer than the formation point (1.5 D of the fish's own D), where its model has no vortices, and `RockFix.near_wake` is True for a fix closer than 3 D (`karman.NEAR_WAKE`). Benchmark 09 rerun: CSV and tables byte-identical, so no published fix sat upstream of the formation point. Spot check, 4 seeds at Tu 10 %: three of four fixes at 3 m are marked; the fourth (14.5 m, the far second minimum) is not, and fixes at 6 m are not.
+**Rejected**: starting the distance grid at the formation point instead of masking it: it moves every grid node and so every published number for no gain. Treating the flag as a fix of the finding: the near wake itself (shear layers rolling up, vortices gaining strength) is still not modelled.
+**Open**: a near-wake model; 4.5 m (4.7 D) behind the rock the spot check gave 4.0 to 6.0 m for a true 4.5 m, a distance not in the benchmark.
+
 ## 2026-11-28 — `locate_rock` says when its fit sits on the edge of its search; a wider lateral search was tried and rejected (HYDAR-026)
 
 **Decided**: `Survey.center` stores the true centre of the sensor line (`lateral_survey` takes `n_head`, `n_middle`), so a fish with an unequal sensor split gets the right distance; `lateral_survey` refuses an `fs_model` too low for the street's harmonic; `locate_rock(band=...)` exposes the frequency band and warns when the strongest line sits at its upper edge; `RockFix.at_edge` is True when the best fit lies on the edge of the lateral or distance search. The docstring says that the survey must span the rock's line. Benchmark 09 rerun: CSV and tables byte-identical.
