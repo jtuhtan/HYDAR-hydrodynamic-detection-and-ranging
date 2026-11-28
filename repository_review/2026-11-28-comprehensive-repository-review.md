@@ -78,7 +78,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | HYDAR-016 | Low | Resolved: `karman.py` takes G from `solver.py`. [Correction: the `1000.0` at `kelvin.py:102` is the 1 km reference distance of the amplitude, not a density; the density point of the first review was already fixed] |
 | HYDAR-017 | Medium (was Low) | Partially resolved: growth stopped (Jeff chose to keep the history) | History 92 MiB, 70 MB of it GIFs; the README loads a 24.6 MB GIF |
 | HYDAR-018 | Low | Accepted risk | CC BY 4.0 for software |
-| HYDAR-020 | Medium | Open (JOURNAL) | Kelvin chirp fit puts the ferry abeam about 31 s late; unchanged |
+| HYDAR-020 | Medium | Resolved (see section 15) | Kelvin chirp fit put the ferry abeam about 31 s late; a robust (Cauchy) loss fixes it, and the ferry comparison of case study 4 reverses |
 | HYDAR-021 | Medium | Resolved: `convection` parameter and README text | Case study 5 turbulence convects at U and is coherent along the body; it biases U_c, D and distance upward with Tu |
 | HYDAR-022 | Low | Resolved: step 1 of the module docstring rewritten | `karman.py` module docstring describes the rejected subharmonic test, not what `locate_rock` does |
 | HYDAR-023 | Low | Resolved: main reports `1.4.0.dev0` | Main reports version 1.3.0 but differs from tag v1.3.0 in published numbers |
@@ -192,3 +192,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | HYDAR-025 | CI job "oldest supported, with Numba" (Python 3.9, NumPy 1.22, SciPy 1.8, Numba 0.56); 56 fast tests pass there locally |
 | HYDAR-023 | `pyproject.toml` and `hydar.__version__` say `1.4.0.dev0`; CITATION.cff keeps v1.3.0, the last release; README "How to cite" and the CLAUDE.md focus line explain it |
 | HYDAR-017 | Jeff chose "stop growth, keep history". The animation scripts write the GIF only with `HYDAR_GIF=1`; CI warns on a pull request that adds or changes a GIF or a file over 5 MB; CLAUDE.md rule: MP4 only, a README GIF at most once per release. The 70 MB already in history stay |
+| HYDAR-020 | `fit_chirp(f_scale=1e-3)`: a Cauchy loss discounts the ridge points near the cusp (Airy caustic and window smear, 5 to 10 mHz off). Case study 3: 2498 m, course -68.8 deg, 22 m off (was 2403 m, 365 m). Benchmark 07 ferry rerun: the Kelvin method now ties interferometry in calm water and beats it in wind by 1.4 to 2.7 times, with no missed fix (was 52). Excluding a window around the cusp worked too and was rejected as a second tuning constant |

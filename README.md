@@ -167,12 +167,12 @@ In the example, a ferry sails at 11 m/s (21 kn) on a course of 159°, 2.5 km fro
 
 | | True | HYDAR (case study 3) |
 |---|---|---|
-| Speed | 11.00 m/s | 10.99 m/s |
-| Distance from track | 2500 m | 2403 m |
-| Course | −69.0° (159° nautical) | −68.3° |
-| Ship position when the cusp reaches the array | | 365 m off |
+| Speed | 11.00 m/s | 11.00 m/s |
+| Distance from track | 2500 m | 2498 m |
+| Course | −69.0° (159° nautical) | −68.8° |
+| Ship position when the cusp reaches the array | | 22 m off |
 
-For comparison, the field study reported positions mostly within 0.5 km of the AIS positions, with about 400 m in its example case. Most of the remaining error lies along the track: the chirp fit places the ship abeam 31 s late and 4 % too close, two errors that nearly cancel in the cusp time but not in the position.
+For comparison, the field study reported positions mostly within 0.5 km of the AIS positions, with about 400 m in its example case. The fit is robust (Cauchy loss, `fit_chirp(f_scale=1e-3)`): ridge points within about one spectrogram window of the cusp sit 5 to 10 mHz off the stationary-phase branches, because the Airy caustic and the window smear the cusp, and a plain least-squares fit lets them pull the ship 30 s late and 4 % too close (365 m off). With the robust loss the ship is placed abeam 1 s late and 2 m too close. This record is synthesized with the same deep-water Kelvin model the fit assumes, so the result is a best case; the field study, with real hulls, depth and noise, reported about 400 m.
 
 ```python
 from hydar import SensorArray
@@ -234,13 +234,13 @@ print(track.speed, track.heading_deg, track.position(600.0))
 
 | H_s | Method, geometry | Fixes | Speed bias ± SD (m/s) | Course bias ± SD (°) | Track RMS, median (90 %) |
 |---|---|---|---|---|---|
-| 0 | Kelvin, Rätsep grid | 100/100 | −0.007 ± 0.000 | +0.68 ± 0.00 | 402 m (402 m) |
+| 0 | Kelvin, Rätsep grid | 100/100 | +0.000 ± 0.000 | +0.39 ± 0.00 | 69 m (70 m) |
 | 0 | Interferometry, Rätsep grid | 100/100 | +0.004 ± 0.000 | −0.08 ± 0.00 | 68 m (82 m) |
 | 0 | Interferometry, optimal 20 m | 100/100 | +0.005 ± 0.000 | −0.08 ± 0.00 | 59 m (63 m) |
-| 0.3 m | Kelvin, Rätsep grid | 92/100 | −0.011 ± 0.002 | +0.63 ± 0.12 | 397 m (412 m) |
+| 0.3 m | Kelvin, Rätsep grid | 100/100 | −0.000 ± 0.000 | +0.39 ± 0.16 | 73 m (109 m) |
 | 0.3 m | Interferometry, Rätsep grid | 100/100 | +0.001 ± 0.004 | −0.02 ± 0.09 | 131 m (334 m) |
 | 0.3 m | Interferometry, optimal 20 m | 100/100 | +0.002 ± 0.003 | −0.03 ± 0.05 | 110 m (236 m) |
-| 0.6 m | Kelvin, Rätsep grid | 97/100 | −0.019 ± 0.005 | +0.52 ± 0.30 | 457 m (794 m) |
+| 0.6 m | Kelvin, Rätsep grid | 100/100 | −0.001 ± 0.001 | +0.42 ± 0.31 | 107 m (160 m) |
 | 0.6 m | Interferometry, Rätsep grid | 100/100 | −0.002 ± 0.004 | +0.04 ± 0.09 | 235 m (379 m) |
 | 0.6 m | Interferometry, optimal 20 m | 100/100 | −0.000 ± 0.003 | +0.02 ± 0.07 | 205 m (308 m) |
 
@@ -263,11 +263,11 @@ print(track.speed, track.heading_deg, track.position(600.0))
 
 **What the benchmark shows.**
 
-* **Ferry: interferometry is more accurate in every wind, by a factor that shrinks as the wind rises.** The Kelvin method of case study 3 carries a course bias of +0.5 to +0.7° and a track error of about 400 m, which comes from its chirp fit (see case study 3) and hardly changes up to H_s = 0.45 m. Interferometry has a course bias below 0.1° and a speed bias of 0.005 m/s or less. Its median track error is 5.9 times smaller in calm water, 3.0 times at H_s = 0.3 m and 1.9 times at 0.6 m, because its error grows with the wind while the Kelvin error is dominated by the fixed bias. The run-to-run spread of the course is similar for both methods up to H_s = 0.3 m (0.1°); above that the Kelvin spread is three times larger. Interferometry returned a fix in all 1500 runs. The Kelvin method gave none in 52 of 1500 (19 of 500 on the Rätsep grid): in each, the chirp fit put the analysis window outside the record.
+* **Ferry: the two methods tie in calm water, and the Kelvin method is more accurate in wind.** With the robust chirp fit (case study 3), the Kelvin method on the Rätsep grid has a median track error of 69 m in calm water, against 68 m for interferometry, and its error grows more slowly with the wind: 73 m against 131 m at H_s = 0.3 m and 107 m against 235 m at 0.6 m, so interferometry is 1.4 to 2.7 times less accurate in wind. The optimal 20 m array narrows the gap (110 m and 205 m) but does not close it. Interferometry keeps the smaller course bias (below 0.1°, against +0.4° for the Kelvin method) and a smaller course spread in strong wind (0.09° against 0.31° at H_s = 0.6 m); the Kelvin method has the smaller speed bias (0.001 m/s or less). Both methods returned a fix in all 1500 runs. Before the robust fit (v1.3.0) the Kelvin method missed in 52 runs and its track error was about 400 m, which is why earlier versions of this README reported interferometry as 2 to 6 times more accurate. One caveat favours the Kelvin method: the ferry wake is synthesized with the same deep-water Kelvin model that it assumes, while interferometry assumes only the stationarity condition, which also holds for real hulls and finite depth.
 * **Boat: interferometry is more accurate in calm water and light wind, less precise in moderate wind.** Up to H_s = 0.025 m it halves the track error and the speed bias. Its course, however, carries a bias of +0.4 to +0.6°, against −0.28° for the cusp-line method, and a larger spread. At H_s = 0.05 m the median track errors are close (1.33 m against 1.46 m), but the cusp-line method is more precise: course spread 0.21° against 1.07°, and a 90th percentile of 1.64 m against 2.15 m. The boat's wake lasts only a few seconds at each array and overlaps the wind sea in frequency, so the four arrays together yield only about 60 coherent observations, while the cusp-line pick averages the envelope over the whole wake band. At H_s = 0.1 m the cusp-line method returns a track every time, but with a median error of 45 m. Interferometry returns a track in 79 of 100 runs, most of them good (median 3.3 m) and some far off (90th percentile 144 m). Above that both fail, and interferometry mostly says so: it returns no track in 361 of 1200 runs, nearly all for lack of coherent observations.
 * **Geometry, compared seed by seed.** For the ferry, the optimal 20 m array beats the Rätsep grid in 93 of 100 calm runs and in 242 of 400 runs with wind (sign test and Wilcoxon p < 0.001). The median gain is 9 m in calm water and 15 to 46 m in wind, 13 to 28 % of the median error and 19 to 33 % of the 90th percentile. At a single wind height the gain is not always significant (57 of 100 at H_s = 0.6 m). The optimal array with the same footprint helps in calm water (48 m against 68 m, all 100 runs) and at H_s = 0.6 m (65 of 100), but not in between; over all runs with wind it wins 211 of 400, which is no better than chance (p = 0.29). For the boat, the optimal grid is worse than the 1 m grid in calm water (0.99 m against 0.72 m, all 100 runs), better in light wind (67 of 100 at H_s = 0.025 m, p = 0.001), and not significantly different at 0.05 m and 0.1 m, although it returns more fixes at 0.1 m (88 against 79) with a smaller 90th percentile.
 
-So the claim holds for the ferry and does not hold in general for the boat. In the ferry case, interferometry is 2 to 6 times more accurate than the Kelvin method and gave a fix in every run of this benchmark, and a wider optimized array adds a further 13 to 28 %. Part of the Kelvin error is a bias of its chirp fit that a better fit could remove, so the factor says more about this implementation than about Kelvin theory. Optimizing the geometry inside the same footprint gives little. In the boat case, interferometry is more accurate in calm water and light wind, but in moderate wind the cusp-line method is more precise.
+So the claim does not hold in general. In the ferry case, interferometry matches the Kelvin method in calm water and loses to it in wind by 1.4 to 2.7 times in track error, while keeping a smaller course bias; a wider optimized array adds 13 to 28 %, and optimizing the geometry inside the same footprint gives little. That comparison is model-matched in the Kelvin method's favour, so it is a best case for Kelvin theory, not a field result. In the boat case, interferometry is more accurate in calm water and light wind, but in moderate wind the cusp-line method is more precise. The advantage of interferometry is that it needs no wake model, which matters where the Kelvin pattern does not hold (finite depth, unusual hulls).
 
 ![Figure 7](docs/img/fig08_interferometry.png)
 
@@ -466,7 +466,7 @@ In example 3, every bearing is within 0.4° of the truth, the single-array range
 * **Sphere motion.** The sphere moves only vertically, and it is a wave source only while it crosses the surface. A fully submerged moving body does not radiate in this model.
 * **Sensors.** All sensors are ideal point gauges.
 * **Interferometry (case study 4).** The tracker assumes plane waves across each array, a straight track at constant speed and a known dispersion relation (deep water or a given depth). Its benefit over the Kelvin methods depends on the scenario; see the benchmark in case study 4. All comparisons are on simulated records; none has been checked against field data.
-* **Kelvin method for ships (case study 3).** The chirp fit places the ship abeam about 30 s late and 4 % too close, which leaves a course bias of about 0.6° and a track error of about 400 m in calm water. This is a property of the present fit, not of Kelvin theory, and it is the baseline that case study 4 compares against.
+* **Kelvin method for ships (case study 3).** The chirp fit uses a robust (Cauchy) loss to discount the ridge points near the cusp, where the Airy caustic and the spectrogram window smear the frequency. It leaves a course bias of about 0.4° and a track error of about 70 m in calm water. All ferry records are synthesized with the deep-water Kelvin model the method assumes, so its benchmark accuracy is a best case.
 * **Vortex street (case study 5).** The street is kinematic, not computed: vortex positions, strengths and core growth follow prescribed laws, and the fish is a passive probe that does not disturb the flow. Its distance estimate depends on how the street ages (core growth and bed friction), which the fish has to assume; see the benchmark in case study 5.
 * **Boats.** The dispersive solver of case study 2 produces the Kelvin wake, but it is still linear. The hull is a pressure patch rather than a body boundary, and the model leaves out wave breaking and nonlinear steepening near the hull. The tracking fit assumes a straight track at constant speed and the deep-water Kelvin angle. That angle holds while the depth Froude number U/√(gh) stays below about 0.6; it is 0.55 here. In the shallow-water `Solver`, only supercritical boats (U > √(gh)) make a wake, a Mach cone, which `track_boat(..., wake="mach")` tracks.
 

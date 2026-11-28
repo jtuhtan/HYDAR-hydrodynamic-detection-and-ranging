@@ -85,3 +85,20 @@ def test_locate_passing_ferry():
     assert fix.distance == pytest.approx(2000.0, rel=0.15)
     assert abs((fix.course_deg - course + 180) % 360 - 180) < 5
     assert np.linalg.norm(fix.position(fix.t_cusp) - ship.position(fix.t_cusp)) < 600
+
+
+def test_chirp_fit_ignores_smeared_cusp_points():
+    """HYDAR-020: a few ridge points near the cusp sit off the stationary-phase
+    branches (Airy caustic, window smear); the robust fit must not follow them."""
+    from hydar.kelvin import branch_frequencies, cusp_time, fit_chirp
+    U, d, ta = 11.0, 2500.0, 300.0
+    tc = cusp_time(U, d, ta)
+    t = np.arange(tc + 5.0, tc + 900.0, 10.0)
+    ft, fd = branch_frequencies(t, U, d, ta)
+    pts = [(ti, fi) for ti, fi in zip(t, ft)] + [(ti, fi) for ti, fi in zip(t, fd) if fi < 0.27]
+    pts += [(tc + s, np.sqrt(1.5) * 9.81 / (2 * np.pi * U) - 0.008) for s in (-20.0, -10.0, 0.0, 10.0, 20.0, 30.0)]
+    pts = np.array(pts)
+    robust = fit_chirp(pts, tc)
+    assert abs(robust.t_abeam - ta) < 3.0 and abs(robust.distance - d) / d < 0.005
+    plain = fit_chirp(pts, tc, f_scale=None)
+    assert abs(plain.t_abeam - ta) > abs(robust.t_abeam - ta)
