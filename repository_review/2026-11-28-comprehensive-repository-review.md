@@ -85,7 +85,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | HYDAR-024 | Low | Open (new) | GitHub description names only drops and boats; PR #6 open though carried over |
 | HYDAR-025 | Low | Open (new) | `numba>=0.56` lower bound is untested |
 | HYDAR-026 | Low | Resolved: `at_edge`, `band`, `Survey.center`, `fs_model` check; a rock outside the survey stays unflagged (documented) | `locate_rock` assumptions that are not guarded: sensor-line centre, lateral search span, frequency band |
-| HYDAR-027 | Medium | Open (JOURNAL) | No near wake in case study 5; the distance search starts upstream of where the model's street exists |
+| HYDAR-027 | Medium | Partially resolved: `near_wake` flag and search from the formation point; the near-wake model itself is still open (JOURNAL) | No near wake in case study 5; the distance search starts upstream of where the model's street exists |
 
 ## 8. Findings in detail
 
@@ -187,3 +187,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | HYDAR-021 | `RiverTurbulence(convection=...)` (default 1, results unchanged); README D bullet and limitations; 12-seed sensitivity in the JOURNAL |
 | HYDAR-022 | Step 1 of the `hydar/karman.py` module docstring describes the two-reading fit that `locate_rock` does |
 | HYDAR-026 | `RockFix.at_edge`, `locate_rock(band=...)`, `Survey.center`, `lateral_survey(n_head, n_middle)` and its `fs_model` check; benchmark 09 byte-identical. A wider lateral search was rejected (it degraded the weak-street rows) |
+| HYDAR-027 | `RockFix.near_wake` (distance under 3 D) and no candidate distances upstream of the formation point; benchmark 09 byte-identical. A near-wake model remains open |
