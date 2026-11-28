@@ -97,9 +97,9 @@ def test_track_ferry_without_kelvin_theory():
     n = np.array([-e[1], e[0]])
     p0 = -2500.0 * n - 11.0 * 300.0 * e
     ship = KelvinShip(speed=11.0, course_deg=course, x0=p0[0], y0=p0[1])
-    record_passage([arr], ship, t_end=1800.0, depth=3.0,
+    record_passage([arr], ship, t_end=1800.0, depth=3.0, shoal=True,
                    wind={"hs": 0.15, "f_peak": 0.4, "mean_dir_deg": 112.5})
-    tr = track_vessel([arr], band=(0.07, 0.3), depth=np.inf, window=120.0, hop=20.0)
+    tr = track_vessel([arr], band=(0.07, 0.3), depth=3.0, path_depth=np.inf, window=120.0, hop=20.0)
     assert tr.speed == pytest.approx(11.0, rel=0.01)
     assert abs((tr.heading_deg - course + 180) % 360 - 180) < 1.0
     tt = np.linspace(0, 1800, 61)

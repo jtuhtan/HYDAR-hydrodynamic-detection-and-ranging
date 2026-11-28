@@ -3,7 +3,9 @@
 Monte Carlo comparison of accuracy (bias), precision (spread) and robustness
 to wind noise, for both earlier vessel case studies:
 
-* Ferry (case study 3): one seabed array 2.5 km from an 11 m/s ship.
+* Ferry (case study 3): one seabed array 2.5 km from an 11 m/s ship. The
+  wake and the wind sea have the wavenumbers of the 3 m site across the
+  array (local shoaling, KelvinShip.wake with depth; HYDAR-006).
   Methods: locate_vessel (Kelvin chirp + cusp angle) and track_vessel
   (interferometry). Geometries: the Rätsep et al. grid (2.5 m spacing), the
   optimal grid with the same footprint, and the optimal grid in 20 m.
@@ -110,7 +112,7 @@ def run_ferry(job):
     arr = ferry_array(layout)
     eta_m = wake.copy()
     if hs > 0:
-        eta_m += wind_sea(arr.positions, F_TM, hs=hs, f_peak=0.4, mean_dir_deg=112.5, seed=seed)
+        eta_m += wind_sea(arr.positions, F_TM, hs=hs, f_peak=0.4, mean_dir_deg=112.5, seed=seed, depth=F_DEPTH)
     tf = np.arange(0.0, F_TM[-1], 1 / arr.fs)
     arr.load(tf, CubicSpline(F_TM, eta_m, axis=1)(tf), depth=F_DEPTH)
     arr.noise_pa, arr.noise_seed = NOISE_PA, seed + 1000
@@ -120,7 +122,7 @@ def run_ferry(job):
         return score(f.speed, f.course_deg, f.position, 11.0, course, SHIP.position, F_TT)
 
     def interferometry():
-        f = track_vessel([arr], F_BAND, depth=np.inf, window=120.0, hop=20.0)
+        f = track_vessel([arr], F_BAND, depth=F_DEPTH, path_depth=np.inf, window=120.0, hop=20.0)
         return score(f.speed, f.heading_deg, f.position, 11.0, course, SHIP.position, F_TT)
 
     rows = []
@@ -248,11 +250,12 @@ if __name__ == "__main__":
     STATE["ferry"], STATE["boat"] = {}, {}
     if "ferry" in which:
         f_lay = {"Ratsep 2.5 m grid": None,
-                 "optimal, same footprint": design_array(F_BAND, max_aperture=7.08, min_spacing=0.5).offsets,
-                 "optimal, 20 m footprint": design_array(F_BAND, max_aperture=20.0, min_spacing=0.5).offsets}
+                 "optimal, same footprint": design_array(F_BAND, depth=F_DEPTH, max_aperture=7.08, min_spacing=0.5).offsets,
+                 "optimal, 20 m footprint": design_array(F_BAND, depth=F_DEPTH, max_aperture=20.0, min_spacing=0.5).offsets}
         print("synthesizing the ferry wake for each geometry ...")
         for g, lay in f_lay.items():
-            STATE["ferry"][g] = (lay, SHIP.wake(ferry_array(lay).positions, F_TM))
+            a = ferry_array(lay)
+            STATE["ferry"][g] = (lay, SHIP.wake(a.positions, F_TM, depth=F_DEPTH, reference=a.center))
     if "boat" in which:
         b_lay = {"1 m grid": None,
                  "optimal, same footprint": design_array(B_BAND, depth=B_DEPTH, max_aperture=2.83,

@@ -18,18 +18,27 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
   SD 0.9 to 1.1 deg vs 0.21 deg for `track_boat`, 100 seeds). Only ~60 coherent observations from 6 s windows.
   Untried ideas: multi-taper cross-spectra, fusing interferometry bearings with cusp-line picks, longer
   records. Start at `hydar/interferometry.py` (`ci_scan`, `fit_track`) and `examples/07_benchmark_interferometry.py`.
-- **Ferry wake synthesis vs depth.** `hydar/kelvin.py` synthesizes a deep-water wake but sensors sit in
-  3 m water (Airy filter with h = 3 m). Case study 4 therefore uses deep-water dispersion for the ferry.
-  A finite-depth wake would need its own synthesis.
-- **Kelvin vs interferometry on the ferry is model-matched.** Since the robust chirp fit (HYDAR-020, 2026-11-28) the Kelvin method beats interferometry on the ferry in wind, but the wake is synthesized with the Kelvin model it assumes. A finite-depth or non-Kelvin wake (HYDAR-006) would test whether that holds.
+- **Kelvin vs interferometry on the ferry is model-matched.** Since HYDAR-020 and 006 (2026-11-28) the Kelvin method beats interferometry on the ferry in wind (interferometry wins in calm water), but the wake is synthesized with the Kelvin model it assumes. Untested: a non-Kelvin hull spectrum, refraction over a sloping bed (needs a bathymetry), a ship in finite depth.
 - **Repository review 2026-11-14: remaining items** (`repository_review/2026-11-14-comprehensive-repository-review.md`).
-  Open: HYDAR-006 (ferry depth, above), 010 (Zenodo DOI, above); 020 resolved 2026-11-28 (robust chirp fit); partially resolved:
+  Open: 010 (Zenodo DOI, above); 006 resolved 2026-11-28 (shoaled ferry wake), 020 resolved 2026-11-28 (robust chirp fit); partially resolved:
   017 (git history 92 MB, 70 MB of it GIFs; Jeff chose on 2026-11-28 to keep the history and stop the growth: GIFs only with `HYDAR_GIF=1`, a CI warning, a CLAUDE.md rule). Review and remediation were merged with PR #4 (cf4f657, merge commit, so the
   commit hashes cited in the review stay valid).
 - **Case study 5: distance depends on the wake-ageing model.** The fish's range comes from core growth and bed-friction decay, so a wrong eddy viscosity or roughness biases it by 1.3 to 2.8 m at 6 m; D is 23 to 29 % too large at 3 m (near wake). Untried: a fish that swims upstream along the found line, two surveys at different distances (ratio method), a body-bound flow model for the fish (it is a passive probe now), a near-wake model from the rock to the formation point at 1.5 D (the 3 m rows and the animation's straight dye both show it is missing). Start at `hydar/karman.py` (`locate_rock`, `_fit`) and `examples/09_benchmark_fish_rock.py`.
 - **New references unverified by Jeff (case study 5):** Chen & Jirka (1995, doi 10.1016/0169-5983(95)00053-G), Chow (1959), Liao et al. (2003, doi 10.1126/science.1088295), von Kármán (1911), Williamson (1996, doi 10.1146/annurev.fl.28.010196.002401).
 - **New references unverified by Jeff:** Fischler & Bolles (1981, doi 10.1145/358669.358692), Lighthill
   (1978), Van Trees (2002, doi 10.1002/0471221104) in README References. Jeff said "fine for now".
+
+## 2026-11-28 — The ferry wake now has the wavelengths of the 3 m site, and interferometry wins in calm water again (HYDAR-006)
+
+**Problem.** The ferry wake and wind sea were synthesized in deep water, so the 3 m deep array saw wavelengths (156 m at 0.1 Hz) that cannot exist there (about 54 m). Both trackers succeeded because they read the record with the same deep-water relation.
+
+**Decided: local shoaling.** `KelvinShip.wake(..., depth, reference)`: every Havelock component keeps its deep-water phase up to the array centre and takes the local wavenumber of its frequency across the array. Frequencies, arrival times and directions stay as in deep water, so the chirp is unchanged; the delays across the array now give the local phase speed (about 6.6 m/s at the cusp). `record_passage(shoal=True)` also gives the wind sea the 3 m dispersion. Exact in deep mode (bitwise equal); at the reference point equal to deep water. Examples 05 to 07, Figures 6 and 7 and the ferry designs (`design_array(depth=3.0)`, practically the same gaps) use it.
+
+**Interferometry needs two depths.** The direction scan needs the local wavenumber (`depth=3.0`), but the stationarity n·V = c and the rays need the speeds along the path (`path_depth=np.inf`). With 3 m for both the tracker returns 5.3 m/s and is kilometres off. So the method's claim "holds in any depth" needs the qualifier: it needs the depth along the path, not only at the array.
+
+**Rejected.** A full finite-depth Havelock integral (the path is deep; only the array is shallow). Refraction on a sloping bed (needs a bathymetry the case study does not define; directions stay deep-water). Keeping deep water and only documenting it (the finding asked for a consistent record).
+
+**Result** (benchmark 07 ferry, 1500 runs, 16 min on 4 cores; boat rows untouched). Rätsep grid, median track RMS, Hs 0 to 0.6 m: interferometry 53, 75, 130, 169, 201 m; Kelvin 65, 66, 69, 80, 98 m. Interferometry on the optimal 20 m array: 40, 61, 95, 135, 164 m, beating the Rätsep grid at every wind height (255 of 400 with wind). Shorter local waves help interferometry (more wavelengths per aperture); the Kelvin method gains nothing from the optimal arrays (90 m calm on the 20 m array). So: interferometry wins in calm water and on course bias, the Kelvin method on track error in wind (1.1 to 2.1 times). Still model-matched for the Kelvin method.
 
 ## 2026-11-28 — A robust chirp fit removes the Kelvin bias, and interferometry no longer wins on the ferry (HYDAR-020)
 

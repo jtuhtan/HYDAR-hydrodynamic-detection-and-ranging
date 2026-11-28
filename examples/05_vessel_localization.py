@@ -32,7 +32,7 @@ p0 = p_abeam - U_true * t_abeam * e
 ship = KelvinShip(speed=U_true, course_deg=course, x0=p0[0], y0=p0[1], amplitude=0.25)
 
 print("synthesizing wake, wind sea and noise ...")
-record_passage([array], ship, t_end=1800.0, depth=DEPTH,
+record_passage([array], ship, t_end=1800.0, depth=DEPTH, shoal=True,
                wind={"hs": 0.15, "f_peak": 0.4, "mean_dir_deg": 112.5})
 
 fix = locate_vessel(array)

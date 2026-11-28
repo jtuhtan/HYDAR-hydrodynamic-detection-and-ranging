@@ -85,12 +85,23 @@ class KelvinShip:
         return np.array([self.x0, self.y0]) + np.multiply.outer(np.asarray(t, float) * self.speed, self.e)
 
     def wake(self, points: np.ndarray, t: np.ndarray, n_theta: int = 12000,
-             chunk: int = 200) -> np.ndarray:
+             chunk: int = 200, depth: float | None = None,
+             reference: np.ndarray | None = None) -> np.ndarray:
         """Surface elevation of the wake at points (n_pts, 2) and times t (n_t,).
 
         Returns (n_pts, n_t). Evaluated by direct numerical integration of the
         Havelock integral, so the cusp and both branches are exact in linear
         deep-water theory.
+
+        depth, reference : local shoaling at a shallow site (HYDAR-006). With a
+            finite depth, every wave component keeps its deep-water phase along
+            the path up to `reference` (default: the mean of the points), and
+            takes the wavenumber of the same frequency at that depth across the
+            points: a site of uniform depth `depth` around the array, reached
+            from deep water. Frequencies, arrival times and directions stay as
+            in deep water; wavelengths and phase speeds across the array are
+            those of the local depth. Refraction and the change of amplitude on
+            the way in are not modelled. None (default): deep water everywhere.
         """
         U = self.speed
         k0 = G / U ** 2
@@ -100,18 +111,29 @@ class KelvinShip:
         dth = th[1] - th[0]
         # normalise so that `amplitude` is the wave height scale at 1 km abeam
         norm = self.amplitude * np.sqrt(k0 * 1000.0) / (A.sum() * dth)
-        out = np.zeros((len(points), len(t)))
+        pts = np.atleast_2d(np.asarray(points, float))
+        out = np.zeros((len(pts), len(t)))
         P = self.position(t)                                    # (n_t, 2)
-        for i, r in enumerate(np.atleast_2d(points)):
-            rel = r - P                                         # observer in ship frame
+        local = depth is not None and np.isfinite(depth)
+        if local:
+            # same frequency k U cos(theta), wavenumber of the local depth
+            k_loc = wavenumber(k * U * np.cos(th), depth, G)
+            ref = pts.mean(axis=0) if reference is None else np.asarray(reference, float)
+        for i, r in enumerate(pts):
+            rel = (ref if local else r) - P                     # observer in ship frame
             xs = rel @ self.e                                   # >0 ahead, <0 behind
             ys = rel @ self.n
+            if local:
+                da, dc = (r - ref) @ self.e, (r - ref) @ self.n
             behind = xs < 0
             idx = np.nonzero(behind)[0]
             for j0 in range(0, idx.size, chunk):
                 jj = idx[j0:j0 + chunk]
                 ph = k[None, :] * (xs[jj, None] * np.cos(th)[None, :]
                                    + np.abs(ys[jj, None]) * np.sin(th)[None, :])
+                if local:
+                    ph = ph + k_loc[None, :] * (da * np.cos(th)[None, :]
+                                                + np.sign(ys[jj, None]) * dc * np.sin(th)[None, :])
                 # A is real, so Re(exp(i ph) @ A) = cos(ph) @ A: half the work of the
                 # complex exponential and a real instead of a complex product
                 out[i, jj] = norm * (np.cos(ph) @ A) * dth
@@ -153,19 +175,29 @@ def wind_sea(points: np.ndarray, t: np.ndarray, hs: float = 0.15, f_peak: float 
 
 
 def record_passage(arrays, ship: KelvinShip, t_end: float, depth: float, fs_model: float = 4.0,
-                   wind: dict | None = None, noise_pa: float = 2.0, seed: int = 1) -> None:
+                   wind: dict | None = None, noise_pa: float = 2.0, seed: int = 1,
+                   shoal: bool = False) -> None:
     """Synthesize the wake (+ wind sea + sensor noise) and load it into arrays.
 
     The wave field is computed at fs_model and spline-interpolated to each
     array's sampling rate. noise_pa is white sensor noise [Pa]; it is set on
     each array (SensorArray.noise_pa, seeded from `seed`) and so is added to
     the pressure after the depth response, as for a real sensor.
+
+    shoal : False (default) synthesizes the wake and the wind sea in deep water
+        and applies `depth` only to the pressure response. True gives both the
+        wavenumbers of `depth` across each array (KelvinShip.wake with depth
+        and the array centre as reference; wind_sea with depth), so the
+        spatial pattern the array sees can exist at that depth.
     """
     tm = np.arange(0.0, t_end, 1.0 / fs_model)
     for i, a in enumerate(arrays):
-        eta_m = ship.wake(a.positions, tm)
+        if shoal:
+            eta_m = ship.wake(a.positions, tm, depth=depth, reference=a.center)
+        else:
+            eta_m = ship.wake(a.positions, tm)
         if wind is not None:
-            eta_m += wind_sea(a.positions, tm, **wind)
+            eta_m += wind_sea(a.positions, tm, **({"depth": depth} if shoal else {}), **wind)
         tf = np.arange(0.0, tm[-1], 1.0 / a.fs)
         a.load(tf, CubicSpline(tm, eta_m, axis=1)(tf), depth=depth)
         a.noise_pa, a.noise_seed = noise_pa, seed + i

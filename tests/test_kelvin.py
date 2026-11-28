@@ -102,3 +102,17 @@ def test_chirp_fit_ignores_smeared_cusp_points():
     assert abs(robust.t_abeam - ta) < 3.0 and abs(robust.distance - d) / d < 0.005
     plain = fit_chirp(pts, tc, f_scale=None)
     assert abs(plain.t_abeam - ta) > abs(robust.t_abeam - ta)
+
+
+def test_shoaled_wake_keeps_deep_path_and_local_wavelength():
+    """HYDAR-006: with a depth, the wake equals the deep-water wake at the
+    reference point and has the shorter local wavelength across the array."""
+    ship = KelvinShip(speed=11.0, course_deg=-69.0, x0=-1000.0, y0=-3000.0)
+    pts = np.array([[0.0, 0.0], [5.0, 0.0]])
+    t = np.arange(500.0, 900.0, 0.5)
+    deep = ship.wake(pts, t, n_theta=3000)
+    assert np.array_equal(ship.wake(pts, t, n_theta=3000, depth=np.inf), deep)
+    shoal = ship.wake(pts, t, n_theta=3000, depth=3.0, reference=pts[0])
+    assert np.array_equal(shoal[0], deep[0])
+    # the second sensor sees a different phase: a 5 m offset spans more of a shorter wave
+    assert np.abs(shoal[1] - deep[1]).max() > 0.1 * np.abs(deep[1]).max()
