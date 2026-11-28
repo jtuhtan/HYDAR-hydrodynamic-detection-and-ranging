@@ -73,7 +73,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | ID | Severity | Status | Finding |
 |---|---|---|---|
 | HYDAR-001 to 005, 007 to 009, 011 to 015, 019 | | Resolved (2026-11-14) | See the first review |
-| HYDAR-006 | Medium | Open (JOURNAL) | Ferry: deep-water wake synthesis at a 3 m deep site; unchanged |
+| HYDAR-006 | Medium | Resolved (see section 15) | Ferry: deep-water wake synthesis at a 3 m deep site; now shoaled to the local wavenumber at the array (refraction not modelled) |
 | HYDAR-010 | Low | Accepted risk | CITATION v1.3.0 with the v1.0.0 DOI is now Jeff's rule (minor releases get no Zenodo version, 2026-11-15) |
 | HYDAR-016 | Low | Resolved: `karman.py` takes G from `solver.py`. [Correction: the `1000.0` at `kelvin.py:102` is the 1 km reference distance of the amplitude, not a density; the density point of the first review was already fixed] |
 | HYDAR-017 | Medium (was Low) | Partially resolved: growth stopped (Jeff chose to keep the history) | History 92 MiB, 70 MB of it GIFs; the README loads a 24.6 MB GIF |
@@ -193,3 +193,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | HYDAR-023 | `pyproject.toml` and `hydar.__version__` say `1.4.0.dev0`; CITATION.cff keeps v1.3.0, the last release; README "How to cite" and the CLAUDE.md focus line explain it |
 | HYDAR-017 | Jeff chose "stop growth, keep history". The animation scripts write the GIF only with `HYDAR_GIF=1`; CI warns on a pull request that adds or changes a GIF or a file over 5 MB; CLAUDE.md rule: MP4 only, a README GIF at most once per release. The 70 MB already in history stay |
 | HYDAR-020 | `fit_chirp(f_scale=1e-3)`: a Cauchy loss discounts the ridge points near the cusp (Airy caustic and window smear, 5 to 10 mHz off). Case study 3: 2498 m, course -68.8 deg, 22 m off (was 2403 m, 365 m). Benchmark 07 ferry rerun: the Kelvin method now ties interferometry in calm water and beats it in wind by 1.4 to 2.7 times, with no missed fix (was 52). Excluding a window around the cusp worked too and was rejected as a second tuning constant |
+| HYDAR-006 | `KelvinShip.wake(depth=, reference=)` and `record_passage(shoal=True)`: deep-water phase along the path, the 3 m wavenumber across the array, finite-depth wind sea; interferometry gets `path_depth` (deep) apart from `depth` (3 m). Using 3 m for both breaks the tracker (5.3 m/s). Benchmark 07 ferry rerun: interferometry wins in calm water (53 against 65 m), the Kelvin method in wind (1.1 to 2.1 times). A full finite-depth Havelock synthesis and refraction over a sloping bed were not attempted: the ferry path is deep, and refraction needs a bathymetry the case study does not define |

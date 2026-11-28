@@ -20,14 +20,14 @@ from hydar.interferometry import design_array, evaluate_layout, grid_layout, tra
 from hydar.kelvin import KelvinShip, locate_vessel, record_passage
 
 DEPTH = 3.0
-BAND = (0.07, 0.3)            # wake band [Hz]; deep-water waves, as synthesized in hydar.kelvin
+BAND = (0.07, 0.3)            # wake band [Hz]; deep water along the path, 3 m at the array
 
 # 1. Array design ----------------------------------------------------------
 base = grid_layout([-2.5, 0, 2.5], [-2.5, 0, 2.5])
-crlb0, psl0 = evaluate_layout(base, BAND)
+crlb0, psl0 = evaluate_layout(base, BAND, DEPTH)
 print(f"Rätsep grid, 2.5 m spacing: mean bearing bound {crlb0:.1f} deg at SNR 1, peak sidelobe {psl0:.2f}")
-designs = {"same footprint (7.1 m)": design_array(BAND, max_aperture=7.08, min_spacing=0.5),
-           "20 m footprint": design_array(BAND, max_aperture=20.0, min_spacing=0.5)}
+designs = {"same footprint (7.1 m)": design_array(BAND, depth=DEPTH, max_aperture=7.08, min_spacing=0.5),
+           "20 m footprint": design_array(BAND, depth=DEPTH, max_aperture=20.0, min_spacing=0.5)}
 for name, d in designs.items():
     print(f"design, {name}: {d}")
     print(f"   bearing bound {d.mean_crlb_deg / crlb0:.2f} x that of the Rätsep grid")
@@ -45,12 +45,12 @@ tt = np.linspace(0, 1800, 61)
 for name, lay in layouts.items():
     kw = {"layout": lay} if lay is not None else {"spacing": 2.5}
     arr = SensorArray("H", 0.0, 0.0, z=-(DEPTH - 0.2), rotation_deg=22.5, pressure_model="airy", **kw)
-    record_passage([arr], ship, t_end=1800.0, depth=DEPTH,
+    record_passage([arr], ship, t_end=1800.0, depth=DEPTH, shoal=True,
                    wind={"hs": 0.3, "f_peak": 0.4, "mean_dir_deg": 112.5})
     print(f"\n{name}  (wind sea Hs = 0.3 m)")
     print(f"  true : speed {U_true:.2f} m/s, course {course:.1f} deg")
     fix = locate_vessel(arr)
-    ci = track_vessel([arr], BAND, depth=np.inf, window=120.0, hop=20.0)
+    ci = track_vessel([arr], BAND, depth=DEPTH, path_depth=np.inf, window=120.0, hop=20.0)
     for label, spd, crs, pos in (("Kelvin (case 3)", fix.speed, fix.course_deg, fix.position),
                                  ("interferometry ", ci.speed, ci.heading_deg, ci.position)):
         rms = np.sqrt(np.mean(np.sum((pos(tt) - ship.position(tt)) ** 2, axis=1)))

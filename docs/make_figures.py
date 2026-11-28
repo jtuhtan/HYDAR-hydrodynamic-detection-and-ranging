@@ -358,7 +358,7 @@ def fig_vessel():
     d_true, U_true, t_ab = 2500.0, 11.0, 300.0
     p0 = -d_true * n_port - U_true * t_ab * e
     ship = KelvinShip(speed=U_true, course_deg=course, x0=p0[0], y0=p0[1])
-    record_passage([arr], ship, t_end=1800.0, depth=DEPTH,
+    record_passage([arr], ship, t_end=1800.0, depth=DEPTH, shoal=True,
                    wind={"hs": 0.15, "f_peak": 0.4, "mean_dir_deg": 112.5})
     fix = locate_vessel(arr)
     t, f, S = stacked_spectrogram(arr)
@@ -423,21 +423,21 @@ def fig_interferometry():
     from hydar.kelvin import KelvinShip, locate_vessel, record_passage
 
     band = (0.07, 0.3)
-    base = grid_layout([-2.5, 0, 2.5], [-2.5, 0, 2.5])
-    d7 = design_array(band, max_aperture=7.08, min_spacing=0.5)
-    d20 = design_array(band, max_aperture=20.0, min_spacing=0.5)
-
     DEPTH = 3.0
+    base = grid_layout([-2.5, 0, 2.5], [-2.5, 0, 2.5])
+    d7 = design_array(band, depth=DEPTH, max_aperture=7.08, min_spacing=0.5)
+    d20 = design_array(band, depth=DEPTH, max_aperture=20.0, min_spacing=0.5)
+
     course = 90.0 - 159.0
     e = np.array([np.cos(np.radians(course)), np.sin(np.radians(course))])
     p0 = -2500.0 * np.array([-e[1], e[0]]) - 11.0 * 300.0 * e
     ship = KelvinShip(speed=11.0, course_deg=course, x0=p0[0], y0=p0[1])
     arr = SensorArray("H", 0.0, 0.0, z=-(DEPTH - 0.2), rotation_deg=22.5, pressure_model="airy",
                       layout=d20.offsets)
-    record_passage([arr], ship, t_end=1800.0, depth=DEPTH,
+    record_passage([arr], ship, t_end=1800.0, depth=DEPTH, shoal=True,
                    wind={"hs": 0.3, "f_peak": 0.4, "mean_dir_deg": 112.5})
     fix = locate_vessel(arr)
-    obs = observe(arr, band, np.inf, window=120.0, hop=20.0)
+    obs = observe(arr, band, DEPTH, path_depth=np.inf, window=120.0, hop=20.0)
     ci = fit_track(obs)
 
     rows = list(csv.DictReader(open(ROOT / "docs" / "data" / "ci_benchmark.csv")))
@@ -462,7 +462,7 @@ def fig_interferometry():
 
     # b: correlation pattern at the top of the band, source at 0 deg
     from hydar.interferometry import dispersion
-    k = dispersion(band[1])[0][0]
+    k = dispersion(band[1], DEPTH)[0][0]
     for off, col, lab in ((base, C["dark"], "Rätsep grid"), (d7.offsets, C["blue"], "Optimal, 7.1 m"),
                           (d20.offsets, C["red"], "Optimal, 20 m")):
         th, rho = ci_pattern(off, k, 0.0)
@@ -478,7 +478,7 @@ def fig_interferometry():
     fr = np.linspace(*band, 6)
     from hydar.interferometry import evaluate_layout
     names = ["Rätsep", "7 m", "20 m"]
-    vals = [evaluate_layout(o, band)[0] for o in (base, d7.offsets, d20.offsets)]
+    vals = [evaluate_layout(o, band, DEPTH)[0] for o in (base, d7.offsets, d20.offsets)]
     bars = c.bar(names, np.array(vals) / vals[0], color=[C["dark"], C["blue"], C["red"]], width=0.6)
     pf.label_bars(c, bars, fmt="{:.2f}")
     c.set(ylabel="Relative bearing bound", ylim=(0, 1.3), yticks=[0, 0.5, 1])
@@ -522,7 +522,7 @@ def fig_interferometry():
     curve(f1, "ferry", "Ratsep 2.5 m grid", "kelvin", C["grey"], "s-", "Kelvin, Rätsep grid")
     curve(f1, "ferry", "Ratsep 2.5 m grid", "interferometry", C["dark"], "o-", "Interf., Rätsep grid")
     curve(f1, "ferry", "optimal, 20 m footprint", "interferometry", C["red"], "^-", "Interf., optimal 20 m")
-    f1.set(xlabel="Wind sea H$_s$ (m)", ylabel="Track RMS error (m)", ylim=(0, 1000), title="Ferry")
+    f1.set(xlabel="Wind sea H$_s$ (m)", ylabel="Track RMS error (m)", ylim=(0, 400), title="Ferry")
     f1.grid(True)
     pf.legend(f1, loc="upper left", fontsize=5.5)
     curve(f2, "boat", "1 m grid", "kelvin", C["grey"], "s-", "Kelvin, 1 m grid")

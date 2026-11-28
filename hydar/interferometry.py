@@ -347,8 +347,15 @@ def ci_scan(array, band: tuple, depth: float = np.inf, window: float = 120.0, ho
 
 
 def observe(array, band: tuple, depth: float = np.inf, rho_min: float = 0.9,
-            excess: float = 3.0, peak_rel: float = 0.0, index: int = 0, **scan_kw) -> Observations:
+            excess: float = 3.0, peak_rel: float = 0.0, index: int = 0,
+            path_depth: float | None = None, **scan_kw) -> Observations:
     """Plane-wave observations of one array: ci_scan + two detection tests.
+
+    depth is the water depth at the array: it sets the wavenumber of the
+    direction scan. path_depth (default: depth) sets the phase and group
+    speeds c, c_g of the stationarity and ray equations: the depth along the
+    way from the ship, e.g. np.inf for a ship in deep water seen by an array
+    on a shallow shelf (KelvinShip.wake with depth).
 
     A (window, frequency) cell is kept when
       * its correlation coefficient is at least rho_min (a plane wave crosses
@@ -375,7 +382,7 @@ def observe(array, band: tuple, depth: float = np.inf, rho_min: float = 0.9,
     den = y0 - 2 * y1 + y2
     df = np.where(np.abs(den) > 1e-12, 0.5 * (y0 - y2) / den, 0.0)
     fr = f[fi] + np.clip(df, -0.5, 0.5) * (f[1] - f[0])
-    _, c, cg = dispersion(fr, depth)
+    _, c, cg = dispersion(fr, depth if path_depth is None else path_depth)
     return Observations(T[wi, fi], fr, TH[wi, fi], RHO[wi, fi], PW[wi, fi], c, cg,
                         np.tile(array.center, (len(wi), 1)), np.full(len(wi), index))
 
@@ -533,13 +540,16 @@ def fit_track(obs: Observations, tol: float = 0.04, tol_t: float = 60.0, n_iter:
 
 def track_vessel(arrays, band: tuple, depth: float = np.inf, rho_min: float = 0.9,
                  excess: float = 3.0, tol: float = 0.04, tol_t: float | None = None,
-                 weighted: bool = False, peak_rel: float = 0.0, **scan_kw) -> CITrack:
+                 weighted: bool = False, peak_rel: float = 0.0, path_depth: float | None = None,
+                 **scan_kw) -> CITrack:
     """Full case-study-4 pipeline: observe every array, fuse, fit the track.
 
     tol_t defaults to half the analysis window. rho_min, excess and peak_rel
-    are the detection tests of observe(); other keywords go to ci_scan().
+    are the detection tests of observe(), depth and path_depth its depths at
+    the array and along the path; other keywords go to ci_scan().
     """
-    obs = Observations.concat([observe(a, band, depth, rho_min, excess, peak_rel, index=i, **scan_kw)
+    obs = Observations.concat([observe(a, band, depth, rho_min, excess, peak_rel, index=i,
+                                       path_depth=path_depth, **scan_kw)
                                for i, a in enumerate(arrays)])
     if tol_t is None:
         tol_t = 0.5 * scan_kw.get("window", 120.0)
