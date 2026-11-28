@@ -278,12 +278,21 @@ class ChirpFit:
 
 
 def fit_chirp(points: np.ndarray, t_detect: float,
-              d_guesses: tuple = (500.0, 1000.0, 2000.0, 3000.0, 4500.0)) -> ChirpFit:
+              d_guesses: tuple = (500.0, 1000.0, 2000.0, 3000.0, 4500.0),
+              f_scale: float | None = 1e-3) -> ChirpFit:
     """Fit U, d and t_abeam so the Kelvin branches match the ridge points.
 
     d_guesses : starting distances from the track [m] for the least-squares
         fit (the fit is bounded to 50 m to 20 km); the defaults suit a ship
         a few kilometres away.
+    f_scale   : scale [Hz] of the Cauchy loss of the fit; None: plain least
+        squares. Within about one spectrogram window of the cusp the ridge
+        does not follow the stationary-phase branches (the cusp is an Airy
+        caustic, and the window smears the two branches into one), and those
+        few, strongest points are off by 5 to 10 mHz. With plain least squares
+        they put the ferry of case study 3 abeam 31 s late and 4 % too close;
+        the Cauchy loss at 1 mHz, about the spread of the good points, leaves
+        them out.
     """
     points = np.asarray(points, dtype=float).reshape(-1, 2)
     if len(points) < 3:
@@ -306,7 +315,8 @@ def fit_chirp(points: np.ndarray, t_detect: float,
         for d in d_guesses:
             ta = t_detect - 2 * np.sqrt(2) * d / U
             r = least_squares(resid, [U, d, ta], x_scale=[1.0, 500.0, 100.0],
-                              bounds=([1.0, 50.0, -1e5], [40.0, 2e4, 1e5]))
+                              bounds=([1.0, 50.0, -1e5], [40.0, 2e4, 1e5]),
+                              **({} if f_scale is None else {"loss": "cauchy", "f_scale": f_scale}))
             if best is None or r.cost < best.cost:
                 best = r
     U, d, ta = best.x

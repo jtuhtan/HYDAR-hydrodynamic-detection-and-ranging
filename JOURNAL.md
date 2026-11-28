@@ -21,19 +21,27 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
 - **Ferry wake synthesis vs depth.** `hydar/kelvin.py` synthesizes a deep-water wake but sensors sit in
   3 m water (Airy filter with h = 3 m). Case study 4 therefore uses deep-water dispersion for the ferry.
   A finite-depth wake would need its own synthesis.
-- **Chirp fit of the Kelvin method is late and short (HYDAR-020).** `fit_chirp` puts the ferry abeam about
-  31 s late and 4 % too close; this leaves the Kelvin baseline with a +0.6 deg course bias and a 400 m track
-  error, so the ferry factor of 2 to 6 in case study 4 is against a baseline that can still improve. A 128 s
-  spectrogram window halves the error but loses the late wake. Start at `hydar/kelvin.py` (`ridge_points`,
-  `fit_chirp`).
+- **Kelvin vs interferometry on the ferry is model-matched.** Since the robust chirp fit (HYDAR-020, 2026-11-28) the Kelvin method beats interferometry on the ferry in wind, but the wake is synthesized with the Kelvin model it assumes. A finite-depth or non-Kelvin wake (HYDAR-006) would test whether that holds.
 - **Repository review 2026-11-14: remaining items** (`repository_review/2026-11-14-comprehensive-repository-review.md`).
-  Open: HYDAR-006 (ferry depth, above), 010 (Zenodo DOI, above), 020 (chirp fit, above); partially resolved:
+  Open: HYDAR-006 (ferry depth, above), 010 (Zenodo DOI, above); 020 resolved 2026-11-28 (robust chirp fit); partially resolved:
   017 (git history 92 MB, 70 MB of it GIFs; Jeff chose on 2026-11-28 to keep the history and stop the growth: GIFs only with `HYDAR_GIF=1`, a CI warning, a CLAUDE.md rule). Review and remediation were merged with PR #4 (cf4f657, merge commit, so the
   commit hashes cited in the review stay valid).
 - **Case study 5: distance depends on the wake-ageing model.** The fish's range comes from core growth and bed-friction decay, so a wrong eddy viscosity or roughness biases it by 1.3 to 2.8 m at 6 m; D is 23 to 29 % too large at 3 m (near wake). Untried: a fish that swims upstream along the found line, two surveys at different distances (ratio method), a body-bound flow model for the fish (it is a passive probe now), a near-wake model from the rock to the formation point at 1.5 D (the 3 m rows and the animation's straight dye both show it is missing). Start at `hydar/karman.py` (`locate_rock`, `_fit`) and `examples/09_benchmark_fish_rock.py`.
 - **New references unverified by Jeff (case study 5):** Chen & Jirka (1995, doi 10.1016/0169-5983(95)00053-G), Chow (1959), Liao et al. (2003, doi 10.1126/science.1088295), von Kármán (1911), Williamson (1996, doi 10.1146/annurev.fl.28.010196.002401).
 - **New references unverified by Jeff:** Fischler & Bolles (1981, doi 10.1145/358669.358692), Lighthill
   (1978), Van Trees (2002, doi 10.1002/0471221104) in README References. Jeff said "fine for now".
+
+## 2026-11-28 — A robust chirp fit removes the Kelvin bias, and interferometry no longer wins on the ferry (HYDAR-020)
+
+**Cause.** `fit_chirp` fitted the two stationary-phase branches by plain least squares. Ridge points within about one 64 s spectrogram window of the cusp sit 5 to 10 mHz off the branches: the cusp is an Airy caustic, not a point where the two branches meet sharply, and the window smears it further. Those few points dominated the fit and pulled the ship 30 s late and 4 % too close, which cost about 365 m in position.
+
+**Decided.** A Cauchy loss with `f_scale = 1e-3` Hz (new keyword; `None` gives the old fit). Six seeds in calm and wind: position error drops from about 390 m to about 60 m. Case study 3 now gives 2498 m, course -68.8 deg, abeam 1 s late, 22 m off at the cusp.
+
+**Rejected.** Excluding the ridge points within 48 s of the cusp: as accurate, but a second constant tied to the window length. A 128 s window (tried in the first review): halves the error but loses the late wake.
+
+**Consequence for case study 4.** Benchmark 07 ferry rows rerun (1500 runs; interferometry rows byte-identical, boat rows untouched). Kelvin method on the Rätsep grid, median track RMS: 69, 68, 73, 82, 107 m for Hs 0 to 0.6 m; interferometry 68, 97, 131, 219, 235 m. So the methods tie in calm water and the Kelvin method wins in wind by 1.4 to 2.7 times; no Kelvin run is without a fix (52 before). Interferometry keeps the smaller course bias (below 0.1 deg against +0.4 deg) and, in strong wind, the smaller course spread. README case studies 3 and 4, the conclusion paragraph and Figure 7 are updated; earlier claims of "2 to 6 times more accurate" are superseded.
+
+**Caveat, not resolved.** The ferry wake is synthesized with the same deep-water Kelvin model the Kelvin method assumes, so the comparison is model-matched in its favour. HYDAR-006 (finite-depth ferry wake) is the next step that tests it.
 
 ## 2026-11-28 — The GIFs stay in the history, and no new versions are added by accident (HYDAR-017)
 
