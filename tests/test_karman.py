@@ -126,3 +126,21 @@ def test_turbulence_convection_speed():
     assert p[1, 100:] == pytest.approx(p[0, :-100], abs=1e-9)
     with pytest.raises(ValueError):
         RiverTurbulence(0.5, convection=0.0)
+
+
+def test_survey_centre_follows_the_sensor_split():
+    st = _street(0.0)
+    sv = lateral_survey(st, 5.0, [0.0], hold=10.0, noise_pa=0.0, n_head=5, n_middle=5)
+    assert sv.x_center == pytest.approx(5.0 + 0.25 / 3)
+    sv = lateral_survey(st, 5.0, [0.0], hold=10.0, noise_pa=0.0, n_head=8, n_middle=2)
+    assert sv.x_center == pytest.approx(Fish(5.0, 0.0, 0.25, 8, 2).center[0])
+    with pytest.raises(ValueError):
+        lateral_survey(st, 5.0, [0.0], hold=10.0, fs_model=0.5)
+
+
+def test_fit_on_the_edge_of_its_search_is_flagged():
+    ys = np.round(np.arange(-1.8, 1.81, 0.2), 2)
+    sv = lateral_survey(_street(0.4, phase=3.0), 6.0 - 0.25 / 3, ys, noise_pa=0.0)
+    assert not locate_rock(sv).at_edge
+    # true distance 6 m, search starts at 8 m: the fit sits on the edge
+    assert locate_rock(sv, dx_range=(8.0, 20.0), n_dx=32).at_edge

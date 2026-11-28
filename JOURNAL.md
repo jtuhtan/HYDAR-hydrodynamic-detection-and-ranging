@@ -36,6 +36,12 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
 - **New references unverified by Jeff:** Fischler & Bolles (1981, doi 10.1145/358669.358692), Lighthill
   (1978), Van Trees (2002, doi 10.1002/0471221104) in README References. Jeff said "fine for now".
 
+## 2026-11-28 — `locate_rock` says when its fit sits on the edge of its search; a wider lateral search was tried and rejected (HYDAR-026)
+
+**Decided**: `Survey.center` stores the true centre of the sensor line (`lateral_survey` takes `n_head`, `n_middle`), so a fish with an unequal sensor split gets the right distance; `lateral_survey` refuses an `fs_model` too low for the street's harmonic; `locate_rock(band=...)` exposes the frequency band and warns when the strongest line sits at its upper edge; `RockFix.at_edge` is True when the best fit lies on the edge of the lateral or distance search. The docstring says that the survey must span the rock's line. Benchmark 09 rerun: CSV and tables byte-identical.
+**Rejected**: searching the lateral position up to one row spacing beyond the outer stations. It finds a rock 0.6 m outside a narrow survey (1.19 m for 1.2 m), but on the full benchmark the weak-street settings got worse: lateral median 26 to 157 cm for U_c/U = 0.95, 90th percentile 61 to 159 cm at 9 m and 146 to 258 cm at 12 m in 15 % turbulence. The fit wanders outside when the street is barely above the noise.
+**Open**: a rock beyond the outer stations is usually fitted inside them and not flagged; only a wider survey fixes that.
+
 ## 2026-11-28 — The rise of the D error with turbulence in case study 5 comes from the turbulence model (HYDAR-021)
 
 **Decided** (Jeff: address each finding of the 2026-11-28 re-review, `repository_review/2026-11-28-comprehensive-repository-review.md`, one by one): `RiverTurbulence` gets `convection` (speed of the turbulence over U, default 1, so every published number stays). The README D bullet and the limitations say that the turbulence is coherent along the body and travels at U, which pulls the fish's convection speed towards U. Probe, 12 seeds 6 m behind the rock, wake model right: D error +0.5, +1.4, +4.0 % at Tu 0, 10, 15 % with the default; +0.5, +0.3, −0.5 % with convection 0.8.

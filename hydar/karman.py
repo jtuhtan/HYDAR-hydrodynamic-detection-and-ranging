@@ -85,6 +85,7 @@ The fish's method (locate_rock)
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -485,6 +486,8 @@ class Survey:
     t       : (n_stations, n_samples) sample times
     p       : (n_stations, n_sensors, n_samples) dynamic pressure [Pa]
     offsets : (n_sensors,) sensor positions along the body, relative to its centre [m]
+    center  : distance of the sensor line's centre behind the snout [m]; None:
+              length / 3, the centre for equal numbers of head and middle sensors
     """
 
     x_snout: float
@@ -494,16 +497,18 @@ class Survey:
     offsets: np.ndarray
     fs: float
     length: float
+    center: float | None = None
 
     @property
     def x_center(self) -> float:
-        return self.x_snout + self.length / 3
+        return self.x_snout + (self.length / 3 if self.center is None else self.center)
 
 
 def lateral_survey(street: KarmanStreet, x_snout: float, ys, hold: float = 60.0,
                    fs: float = 100.0, t0: float = 0.0, noise_pa: float = 2.0,
                    turbulence: RiverTurbulence | None = None, seed: int = 0,
-                   fish_length: float = 0.25, fs_model: float = 10.0) -> Survey:
+                   fish_length: float = 0.25, fs_model: float = 10.0,
+                   n_head: int = 5, n_middle: int = 5) -> Survey:
     """Record the street with a fish that holds each lateral station for `hold` seconds.
 
     The stations follow one another in time (the fish moves between them
@@ -511,11 +516,14 @@ def lateral_survey(street: KarmanStreet, x_snout: float, ys, hold: float = 60.0,
     sampling rate fs (its content lies below 1 Hz); sensor noise and turbulence
     are added at fs.
     """
+    if 2 * street.f > 0.25 * fs_model:
+        raise ValueError(f"fs_model = {fs_model} Hz is too low for a street at {street.f:.3g} Hz "
+                         "(its harmonic 2 f must lie below fs_model / 4)")
     ys = np.asarray(ys, dtype=float)
     n = int(round(hold * fs))
     T, P = [], []
     for i, y in enumerate(ys):
-        fish = Fish(x_snout, float(y), fish_length)
+        fish = Fish(x_snout, float(y), fish_length, n_head, n_middle)
         t = t0 + i * hold + np.arange(n) / fs
         pos = fish.sensor_positions
         tm = np.arange(t[0] - 1.0, t[-1] + 1.0 + 0.5 / fs_model, 1.0 / fs_model)
@@ -526,9 +534,10 @@ def lateral_survey(street: KarmanStreet, x_snout: float, ys, hold: float = 60.0,
         arr.load(t - t[0], p / (street.rho * G), depth=street.depth, rho=street.rho, g=G)
         T.append(t)
         P.append(arr.dynamic_pressure)
-    fish = Fish(x_snout, 0.0, fish_length)
-    return Survey(x_snout, ys, np.array(T), np.array(P), fish.sensor_offsets - fish.sensor_offsets.mean(),
-                  fs, fish_length)
+    fish = Fish(x_snout, 0.0, fish_length, n_head, n_middle)
+    off = fish.sensor_offsets
+    return Survey(x_snout, ys, np.array(T), np.array(P), off - off.mean(), fs, fish_length,
+                  center=float(off.mean()))
 
 
 # ----------------------------------------------------------------- the fish's method
@@ -555,6 +564,7 @@ class RockFix:
     yc_grid: np.ndarray = field(repr=False)
     model: "KarmanStreet" = field(repr=False)   # the fish's wake model, rock at (0, 0)
     detected: bool = True
+    at_edge: bool = False    # the best fit lies on the edge of the search grid: the rock may lie beyond
 
     @property
     def wavelength(self) -> float:
@@ -575,7 +585,11 @@ def _spectral_peak(survey: Survey, band=(0.02, 2.0), pad: int = 16) -> float:
     P = (np.abs(np.fft.rfft(x * np.hanning(n), n=nf, axis=-1)) ** 2).sum((0, 1))
     fr = np.fft.rfftfreq(nf, 1 / survey.fs)
     sel = (fr >= band[0]) & (fr <= band[1])
-    i = np.flatnonzero(sel)[np.argmax(P[sel])]
+    idx = np.flatnonzero(sel)
+    i = idx[np.argmax(P[sel])]
+    if i == idx[-1]:
+        warnings.warn(f"the strongest line lies at the upper edge of the band {band} Hz; "
+                      "the street may lie above it (widen band)", stacklevel=3)
     a, b, c = np.log(P[i - 1:i + 2])
     return float(fr[i] + 0.5 * (a - c) / (a - 2 * b + c) * (fr[1] - fr[0]))
 
@@ -625,7 +639,7 @@ def locate_rock(survey: Survey, strouhal: float = 0.2, convection: float = 0.88,
                 eddy_viscosity: float = 0.01, protrusion: float = 0.5,
                 manning_n: float = 0.035, friction: float | None = None,
                 dx_range=(1.0, 20.0), n_dx: int = 96, min_snr: float = 3.0,
-                rho: float = RHO) -> RockFix:
+                rho: float = RHO, band=(0.02, 2.0)) -> RockFix:
     """Locate the rock from a lateral survey (steps 1 to 5 of the module docstring).
 
     strouhal ... eddy_viscosity : the wake model the fish assumes
@@ -635,6 +649,14 @@ def locate_rock(survey: Survey, strouhal: float = 0.2, convection: float = 0.88,
                                   c_f = g n^2 / h^(1/3) that damps the street
     friction                    : c_f given directly instead (0: no damping)
     dx_range                    : distances searched, from the rock to the sensor line
+    band                        : frequencies [Hz] searched for the street's line; a line at
+                                  its upper edge gives a warning (widen the band)
+
+    The rock's lateral position is searched between the outer stations and its distance
+    over dx_range. If the best fit lies on the edge of that search, RockFix.at_edge is
+    True and the fix should not be trusted. The survey must span the rock's line: a rock
+    beyond the outer stations is usually fitted to a wrong position inside them, which
+    at_edge does not catch.
 
     The strongest spectral line is either f or 2 f. Both readings are fitted; a
     reading counts only if its line at f stands out of the noise (peak amplitude
@@ -642,7 +664,7 @@ def locate_rock(survey: Survey, strouhal: float = 0.2, convection: float = 0.88,
     and of those the one whose lateral profiles match the model better is kept.
     If neither does, the street is not detected (RockFix.detected is False).
     """
-    fp = _spectral_peak(survey)
+    fp = _spectral_peak(survey, band)
     p = survey.p - survey.p.mean(-1, keepdims=True)
     t = survey.t[:, None, :]
     fits = [_fit(survey, p, t, f, strouhal, convection, spacing_ratio, formation, core,
@@ -693,10 +715,11 @@ def _fit(survey, p, t, f, strouhal, convection, spacing_ratio, formation, core,
         r2 = (A2 - np.sqrt(np.interp(rel, y_fine, m2) ** 2 + s2 ** 2)) / s2
         cost[i] = (r1 ** 2).sum(1) + (r2 ** 2).sum(1)
     i, j = np.unravel_index(np.argmin(cost), cost.shape)
+    at_edge = j in (0, yc_grid.size - 1) or i in (0, dx_grid.size - 1)
     dx = _parabolic(cost[:, j], i, dx_grid)
     yc = _parabolic(cost[i, :], j, yc_grid)
     return RockFix(x=survey.x_center - dx, y=yc, distance=dx, diameter=D, f=f, Uc=Uc, U=U,
                    upstream=bool(slowness > 0), cost=float(cost[i, j]),
                    snr=float(A1.max() / s1), A1=A1, A2=A2,
                    noise1=s1, noise2=s2, misfit=cost, dx_grid=dx_grid, yc_grid=yc_grid,
-                   model=model)
+                   model=model, at_edge=bool(at_edge))

@@ -38,7 +38,7 @@ cd HYDAR-hydrodynamic-detection-and-ranging
 pip install -e ".[test,fast]"               # "fast" (Numba) is optional: same results, faster solvers
 
 python examples/03_hydar_localization.py   # full pipeline, about 10 s with Numba, 20 s without
-pytest -m "not slow"                       # 53 fast tests, under 1 minute (all 58 with plain pytest: about 3)
+pytest -m "not slow"                       # 55 fast tests, under 1 minute (all 60 with plain pytest: about 3)
 ```
 
 ```python
