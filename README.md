@@ -506,7 +506,7 @@ HYDAR was conceived and created by **Jeff Tuhtan**.
 
 ## How to cite
 
-HYDAR v1.0.0 is archived on Zenodo with the DOI [10.5281/zenodo.23881055](https://doi.org/10.5281/zenodo.23881055). Version v1.3.0 adds case studies 4 and 5 and the changes from the repository review of 2026-11-14 (v1.1.0 and v1.2.0 were not released on their own; see [CHANGELOG](CHANGELOG.md)). v1.3.0 is a minor release and is not archived separately on Zenodo, so the v1.0.0 DOI remains the one to cite; please name the version you used. If you use HYDAR in your work, please cite it as:
+HYDAR v1.0.0 is archived on Zenodo with the DOI [10.5281/zenodo.23881055](https://doi.org/10.5281/zenodo.23881055). Version v1.3.0 adds case studies 4 and 5 and the changes from the repository review of 2026-11-14 (v1.1.0 and v1.2.0 were not released on their own; see [CHANGELOG](CHANGELOG.md)). v1.3.0 is a minor release and is not archived separately on Zenodo, so the v1.0.0 DOI remains the one to cite; please name the version you used. Between releases, main reports a development version (for example 1.4.0.dev0), whose results can differ from the last release in the last digits. If you use HYDAR in your work, please cite it as:
 
 > Tuhtan, J. (2026). *HYDAR: Hydrodynamic Detection and Ranging* (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23881055
 

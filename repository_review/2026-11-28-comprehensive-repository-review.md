@@ -81,7 +81,7 @@ The full benchmarks 07 (about 21 min) and 09 (about 8 min) were not rerun; see s
 | HYDAR-020 | Medium | Open (JOURNAL) | Kelvin chirp fit puts the ferry abeam about 31 s late; unchanged |
 | HYDAR-021 | Medium | Resolved: `convection` parameter and README text | Case study 5 turbulence convects at U and is coherent along the body; it biases U_c, D and distance upward with Tu |
 | HYDAR-022 | Low | Resolved: step 1 of the module docstring rewritten | `karman.py` module docstring describes the rejected subharmonic test, not what `locate_rock` does |
-| HYDAR-023 | Low | Open (new) | Main reports version 1.3.0 but differs from tag v1.3.0 in published numbers |
+| HYDAR-023 | Low | Resolved: main reports `1.4.0.dev0` | Main reports version 1.3.0 but differs from tag v1.3.0 in published numbers |
 | HYDAR-024 | Low | Open (new) | GitHub description names only drops and boats; PR #6 open though carried over |
 | HYDAR-025 | Low | Resolved: CI job with Python 3.9, NumPy 1.22 and Numba 0.56 |
 | HYDAR-026 | Low | Resolved: `at_edge`, `band`, `Survey.center`, `fs_model` check; a rock outside the survey stays unflagged (documented) | `locate_rock` assumptions that are not guarded: sensor-line centre, lateral search span, frequency band |
@@ -190,3 +190,4 @@ The review itself changed no source. Jeff then asked for each finding to be fixe
 | HYDAR-027 | `RockFix.near_wake` (distance under 3 D) and no candidate distances upstream of the formation point; benchmark 09 byte-identical. A near-wake model remains open |
 | HYDAR-016 | `hydar/karman.py` imports `G` from `hydar/solver.py` instead of defining its own; the review's reading of `kelvin.py:102` as a density is corrected |
 | HYDAR-025 | CI job "oldest supported, with Numba" (Python 3.9, NumPy 1.22, SciPy 1.8, Numba 0.56); 56 fast tests pass there locally |
+| HYDAR-023 | `pyproject.toml` and `hydar.__version__` say `1.4.0.dev0`; CITATION.cff keeps v1.3.0, the last release; README "How to cite" and the CLAUDE.md focus line explain it |

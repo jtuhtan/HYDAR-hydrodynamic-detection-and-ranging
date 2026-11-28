@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Main reports version 1.4.0.dev0 until the next release (HYDAR-023); the release number is Jeff's call.
+
 Faster solvers and calculations (`repository_review/2026-11-16-performance-review.md`): a first round with bitwise unchanged results, and a second that changes them to rounding or slightly.
 
 ### Changed
