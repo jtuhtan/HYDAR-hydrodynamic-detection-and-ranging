@@ -19,7 +19,7 @@ the streaks are advected by the same kinematic street (velocity U plus the
 velocity the vortices induce) that gives the pressure.
 
 Run:   python examples/make_fish_animation.py [out_dir]
-       HYDAR_GIF=1 python examples/make_fish_animation.py   (also the README GIF;
+       HYDAR_GIF=1 python examples/make_fish_animation.py   (also the GIF of the case study 5 page;
        every GIF version stays in git history, so only at a release)
 Needs: ffmpeg on the PATH. Takes about 15 minutes.
 """

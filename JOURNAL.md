@@ -29,6 +29,12 @@ new entry that names it, plus one line "*Superseded by the YYYY-MM-DD entry*" un
 - **New references unverified by Jeff:** Fischler & Bolles (1981, doi 10.1145/358669.358692), Lighthill
   (1978), Van Trees (2002, doi 10.1002/0471221104) in README References. Jeff said "fine for now".
 
+## 2026-12-07 — The README is an overview, and each case study has its own page
+
+**Decided** (Jeff: "Break up the repo into separate pages for each of the examples, make the readme a background and overview with a table of contents which links to each of the examples"): the five case-study sections move, word for word, to `docs/examples/01-dropped-sphere.md` to `05-fish-rock.md`, with previous/overview/next links at top and bottom. The README keeps the introduction, the case-study table (now linking to the pages), a new Contents list, Quick start, the example-script table (its "Case study N" mentions link to the pages), Theory, Assumptions and limitations, Repository layout, Author, How to cite, License and References. Figure numbers stay global (1 to 9 across the pages), so `docs/make_figures.py` keeps its mapping. The drop map stays at the top of the README and is repeated at the top of case study 1, whose text refers to it.
+**Rejected**: moving Theory and the limitations to pages of their own (Jeff asked for background and overview in the README, and the theory is that background; easy to split later); a docs site generator such as MkDocs (a new dependency and build for what GitHub renders as plain Markdown); renumbering figures per page (it would break the mapping in `docs/make_figures.py` and the figure numbers cited in the reviews and journal).
+**Open**: PyPI renders the README without the relative links to the pages working; not an issue while HYDAR is not on PyPI.
+
 ## 2026-11-28 — The ferry wake now has the wavelengths of the 3 m site, and interferometry wins in calm water again (HYDAR-006)
 
 **Problem.** The ferry wake and wind sea were synthesized in deep water, so the 3 m deep array saw wavelengths (156 m at 0.1 Hz) that cannot exist there (about 54 m). Both trackers succeeded because they read the record with the same deep-water relation.
