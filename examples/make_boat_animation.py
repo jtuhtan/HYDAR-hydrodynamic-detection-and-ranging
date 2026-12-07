@@ -8,7 +8,7 @@ it, and the fitted HYDAR track lights up across the domain. Waves, arrival
 times and the track all come from a real hydar simulation.
 
 Run:   python examples/make_boat_animation.py [out_dir]
-       HYDAR_GIF=1 python examples/make_boat_animation.py   (also the README GIF;
+       HYDAR_GIF=1 python examples/make_boat_animation.py   (also the GIF of the case study 2 page;
        every GIF version stays in git history, so only at a release)
 Needs: ffmpeg on the PATH. Takes about 15 minutes.
 """

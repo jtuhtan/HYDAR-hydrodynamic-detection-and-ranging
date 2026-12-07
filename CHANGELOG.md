@@ -8,6 +8,7 @@ Faster solvers and calculations (`repository_review/2026-11-16-performance-revie
 
 ### Changed
 
+- **The README is an overview; each case study has its own page** (`docs/examples/01-dropped-sphere.md` to `05-fish-rock.md`; Jeff, 2026-12-07). The README keeps the background, the case-study table, a Contents list linking to the pages, Quick start, the example scripts, Theory, limitations, layout, citation and references. The case-study text, tables and figures moved unchanged, apart from relative paths, page navigation, and the drop map also shown at the top of case study 1.
 - The shallow-water `Solver` step runs as one compiled loop when Numba is installed (11 times faster, 0.7 instead of 8.1 ms per step on a 460 x 460 grid) and in place in NumPy otherwise (2 times faster); both give bitwise the same results as before.
 - `SpectralSolver`: the depth factor of each sensor depth is computed once instead of every step, the mode update is one fused loop with Numba, and an all-zero pressure field is not transformed (1.35 times faster for the boat of case study 2; bitwise the same).
 - `lamb_oseen_pressure` evaluates the exponential integrals only near a vortex core, where they can change the result (a run of benchmark 09 is 1.7 times faster; bitwise the same).

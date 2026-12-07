@@ -453,7 +453,7 @@ def locate_vessel(array, spectro_kw: dict | None = None,
         decaying side of its Airy profile), travelling at theta_c to the
         course. Behind the line the transverse and divergent branches coexist
         and their mean direction drifts away from theta_c, which biases the
-        course (+2 deg for a window of -10 to +30 s in the README scenario).
+        course (+2 deg for a window of -10 to +30 s in the case study 3 scenario).
 
     Raises RuntimeError when no wake is detected, no spectrogram ridge is
     found, or the chirp fit puts an analysis window outside the record.

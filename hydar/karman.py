@@ -80,7 +80,8 @@ The fish's method (locate_rock)
    distance. Fitting the model's profiles (with D, U and U_c from steps 2
    and 3) to the measured ones gives the distance to the rock and refines the
    lateral position. This step depends on the wake-ageing model, unlike steps
-   1 to 4; see the sensitivity results in the README.
+   1 to 4; see the sensitivity results in
+   docs/examples/05-fish-rock.md.
 """
 
 from __future__ import annotations
@@ -427,7 +428,7 @@ class RiverTurbulence:
     default, used by the benchmark) the street's U_c and hence D come out a
     little high, by about 1 % at 10 % turbulence and 3 to 4 % at 15 % six metres
     behind the rock. Measured turbulent wall pressure travels at about 0.6 to
-    0.8 U; with convection = 0.8 that bias nearly vanishes (see the README).
+    0.8 U; with convection = 0.8 that bias nearly vanishes (see docs/examples/05-fish-rock.md).
 
     intensity : sigma_u / U
     convection: speed of the turbulence over the stream speed U
